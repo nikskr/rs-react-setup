@@ -1,3 +1,5 @@
+import SearchBar from './components/SearchBar/SearchBar';
+
 /**
  * Placeholder starting point.
  *
@@ -6,7 +8,7 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-export function App() {
+export default function App() {
   return (
     <main>
       <h1>Weather Dashboard — start here</h1>
@@ -15,6 +17,7 @@ export function App() {
         assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
         <code>CHANGELOG.md</code>.
       </p>
+      <SearchBar onSearch={(city, units) => console.log(city, units)} />
     </main>
   );
 }
