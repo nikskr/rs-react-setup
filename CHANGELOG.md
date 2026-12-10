@@ -43,3 +43,23 @@
   re-render scope belongs to the component that owns the state; resetting local state by changing a
   component's `key`.
 - **TODO:** Write the search form (Feature 2). Decide what the parent does with the submitted values.
+
+## 2026-12-10 — SearchBar first version + where input validation lives
+
+- **Did:** The student wrote `src/components/SearchBar/SearchBar.tsx`, a controlled city input plus a
+  controlled units `<select>` that calls `onSearch` on submit. The `Units` type lives in
+  `src/types/types.ts`, and the `isUnits` type guard in `src/utils/typeGuard.ts`. Review fixes so far: the
+  `"Imperial"` option value didn't match `Units`; the select is now controlled (`value={units}`); `<p>` inside
+  `<label>` replaced with `<span>`; the `as Units` cast in `onChange` replaced with the type guard.
+- **Options considered:** Validate and trim the city (a) in the form before calling `onSearch`, or (b) in
+  whatever receives `onSearch`. Criteria: what callers of `onSearch` can assume, who can show the user the
+  error, which component the "empty city" test would render.
+- **Decision & justification:** Validation lives in the form. Student: "Every consumer can be confident
+  that city is valid. Form can inform user about mistake. Empty city test should be created for form."
+- **Concepts explained:** Type assertions (`as`) vs type guards (`value is T`). An assertion isn't checked at
+  runtime, while a guard narrows the type with a real runtime check. Controlled vs uncontrolled `<select>`
+  (`value` vs `defaultValue`). `event.preventDefault()` stops the browser's default form submission, a page
+  reload. React's `htmlFor` and `useId`. Only phrasing content is allowed inside `<label>`.
+- **TODO:** Implement trim + empty-input rejection with a user-facing message in the form; remove `.trim()`
+  from `App`; fix the `App.test.tsx` import after the switch to a default export; type `useState` without a
+  cast; rename the `unit` prop to match; run `pnpm format:fix`.
