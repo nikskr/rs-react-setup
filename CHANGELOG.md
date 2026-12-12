@@ -63,3 +63,111 @@
 - **TODO:** Implement trim + empty-input rejection with a user-facing message in the form; remove `.trim()`
   from `App`; fix the `App.test.tsx` import after the switch to a default export; type `useState` without a
   cast; rename the `unit` prop to match; run `pnpm format:fix`.
+
+## 2026-12-11 — SearchBar validation finished (Feature 2)
+
+- **Did:** The student finished `SearchBar`. The city is trimmed on submit, not in `onChange`: trimming
+  there removed every space as it was typed, which the student debugged by tracing what the controlled
+  input displayed. An empty or whitespace-only city shows a `role="alert"` message and doesn't call
+  `onSearch`; the typed text is kept. A valid submit clears the error, calls `onSearch(value, units)` and
+  clears the input. `useState<Units>('metric')` is typed without a cast. The `isUnits` guard narrows the
+  select's `e.target.value`. `App` is a named export again, and the test and `main.tsx` import it that way.
+  `pnpm lint`, `pnpm format`, `pnpm test` and `pnpm build` all pass.
+- **Options considered:** No new decision. This step carries out the 2026-12-10 decision that validation
+  lives in the form. Two UX choices made by the student along the way: the error message clears on the next
+  successful submit, not on typing; the input clears only after a successful search.
+- **Decision & justification:** See the 2026-12-10 entry.
+- **Concepts explained:**
+  - State as a snapshot. The first version read `errorMessage` right after calling `setErrorMessage`, so
+    validation ran one submit late. Student, in their own words: "errorMessage holds value of current call.
+    It doesn't change the variable inside handler." Refined together: it holds the value from the render
+    that created the handler, and a setter only schedules the next render, so decide using local values.
+  - Controlled inputs display exactly what's in state. That's why trimming in `onChange` swallowed spaces.
+  - A typed `useState<Units>` lets TypeScript catch an unguarded `string` (the TS2345 error), which an `as`
+    cast had hidden earlier.
+  - `role="alert"` lets screen readers announce the message, and lets tests find it.
+- **TODO:** Behaviour tests for `SearchBar` (Feature 8, once the testing strategy is decided). Next:
+  Feature 3/6, fetching the weather with `useEffect`.
+
+## 2026-12-12 — Plan for the search fetch (Features 3 + 6)
+
+- **Did:** Planned the search fetch. No code yet. API fact covered: Open-Meteo needs two requests,
+  geocoding (city → lat/lon) and then the forecast (lat/lon + units).
+- **Options considered:**
+  - Fetch lifecycle model: separate booleans (`isLoading`, `isError`) vs one status value
+    (`'idle' | 'loading' | 'success' | 'error'`, like `Status` in TASK.md). Criteria: contradictory
+    combinations, where the error text lives. Reading: react.dev "Choosing the State Structure" → "Avoid
+    contradictions in state".
+  - Where the fetch error renders: inside `SearchBar` (via a new prop) vs the results area. Criteria: where
+    the user is looking, validation error vs result error, the earlier `onSearch`-only decision, keeping
+    all status UI in one place.
+  - Effects: two chained effects (geocode → coordinates state → forecast) vs one effect running both
+    requests in order. Criteria: cancelling both requests, intermediate state, reuse for the per-item
+    refetch. Reading: react.dev `useEffect` "Fetching data with Effects"; "You Might Not Need an Effect" →
+    "Chains of computations".
+- **Decision & justification:**
+  - One `status` value. Student: "status makes our states scalable". The `'idle'` state shows a prompt
+    such as "Enter location to get forecast".
+  - The fetch error is stored in the parent and rendered in the results area, along with loading and the
+    result. Student: "users attention is on results area. adding a prop with fetch error is not good. I
+    think they should be render in one place".
+  - A single `useEffect` running both requests in order. Student: "we can simplify our logic and use chain
+    of fetches".
+  - Units: chosen in `SearchBar` and passed to the parent through `onSearch`.
+- **Concepts explained:** Effects run after render when their dependencies change, not on a click, so the
+  parent must store something that triggers them. Avoiding contradictory state. Fetching in a chain inside
+  one effect vs chaining effects through state.
+- **TODO:** Decide the exact shape of the parent's search-request state (city + units), and whether
+  repeating the same search should re-run the effect.
+
+## 2026-12-12 — Parent's search-request state
+
+- **Did:** Decided how the parent stores the submitted search. No code yet.
+- **Options considered:** Two separate state strings (`city`, `units`) vs one `{ city, units }` object.
+  Criteria: whether repeating an identical search re-runs the effect (primitives compare by value, a new
+  object by reference), how many entries go in the dependency array, the initial "no search yet" value.
+- **Decision & justification:** Two strings. Student: "store two strings to avoid repeated requests. In
+  case with strings there are 2 values, in case with object there is 1 object, which [re]state are causing
+  effects on every change. Before search there are '' as city and last chosen units." The effect does
+  nothing while the city is `''` (idle).
+- **Concepts explained:** Dependency comparison uses `Object.is`, so equal strings mean no re-run, while a
+  new object always means a re-run. React batches several `setX` calls in one event handler into one render
+  (and so one effect run).
+- **TODO:** Implement the geocoding request in a single effect with `status`, `fetchError` and an
+  `AbortController` cleanup; then chain the forecast request.
+
+## 2026-12-12 — Search fetch, first working version (Features 3 + 6, in progress)
+
+- **Did:** The student wrote one `useEffect` in `App` that runs while `city` is non-empty. It geocodes the
+  city, then fetches the forecast with `temperature_unit` added for imperial. It checks `response.ok`,
+  throws a readable error for "city not found", and skips aborted requests in the `catch`
+  (`controller.signal.aborted`); the cleanup aborts the request. New `ResultArea` component renders
+  idle / loading / error / success from `status`, with `fetchError` passed down. Worked through several
+  review rounds: calling the async function, storing results in state rather than a local variable, an
+  async function returning a Promise, removing the inner `try/catch` that swallowed errors and returned
+  `undefined`.
+- **Options considered:** No new decision. This carries out the 2026-12-12 plan (one `status`, one effect
+  chaining both fetches, error rendered in the results area).
+- **Decision & justification:** See the 2026-12-12 plan entries.
+- **Concepts explained:**
+  - An `async` function always returns a Promise; a defined function does nothing until it's called.
+  - Only state setters trigger a re-render; a local variable doesn't.
+  - `fetch` doesn't reject on HTTP errors (check `response.ok`), but rejects with a `TypeError` on network
+    failure.
+  - `TypeError` is a subclass of `Error`. Student's answer: catch with `instanceof Error`; give a friendly
+    network message; fall back to "Undefined error. Try again later" for anything that isn't an `Error`.
+  - Aborts land in `catch` and must be ignored.
+  - `.json()` returns `any`, so `as` or a type annotation on it isn't checked at runtime.
+  - Use `<output>` rather than `role="status"`.
+- **TODO:**
+  - Now: put the `catch` answers into the code (`instanceof Error` + fallback); allow `undefined` for
+    `ResultArea`'s `data`; use `<output>`; run `pnpm format:fix`.
+  - Next session:
+    - Replace `as` and the annotated `.json()` with `unknown` + type guards, and trim the response types
+      (make `results` optional).
+    - Real weather display (temperature with its unit).
+    - Reset `fetchError` when a search starts, not in cleanup.
+    - `typeof … === 'number'` check for coordinates.
+    - Drop the wind and precipitation params.
+    - Rename the shadowed `onSearch` params; move the inline comments in `types.ts`.
+  - Next decision: custom-hook boundary (`App` is 100 lines; Oxlint `max-lines-per-function`).
