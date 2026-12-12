@@ -3,20 +3,25 @@ import type { Units } from '../../types/types';
 import { isUnits } from '../../utils/typeGuard';
 
 type Props = {
-  onSearch: (city: string, unit: Units) => void;
+  onSearch: (city: string, units: Units) => void;
 };
 
-const SearchBar = (props: Props) => {
+export const SearchBar = (props: Props) => {
   const [city, setCity] = useState('');
-  const [units, setUnits] = useState('metric');
+  const [units, setUnits] = useState<Units>('metric');
+  const [errorMessage, setErrorMessage] = useState('');
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        setCity('');
-        if (isUnits(units)) {
-          props.onSearch(city, units);
+        const value = city.trim();
+        if (value) {
+          setErrorMessage('');
+          props.onSearch(value, units);
+          setCity('');
+        } else {
+          setErrorMessage('Enter valid location, please');
         }
       }}
     >
@@ -34,7 +39,9 @@ const SearchBar = (props: Props) => {
           <span>Units</span>
           <select
             onChange={(e) => {
-              if (isUnits(e.target.value)) setUnits(e.target.value);
+              if (isUnits(e.target.value)) {
+                setUnits(e.target.value);
+              }
             }}
             name="units"
             value={units}
@@ -43,10 +50,9 @@ const SearchBar = (props: Props) => {
             <option value="imperial">Imperial</option>
           </select>
         </label>
+        {errorMessage && <div role="alert">{errorMessage}</div>}
       </div>
       <button type="submit">Search</button>
     </form>
   );
 };
-
-export default SearchBar;
