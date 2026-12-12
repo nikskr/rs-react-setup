@@ -171,3 +171,53 @@
     - Drop the wind and precipitation params.
     - Rename the shadowed `onSearch` params; move the inline comments in `types.ts`.
   - Next decision: custom-hook boundary (`App` is 100 lines; Oxlint `max-lines-per-function`).
+
+## 2026-12-12 — Custom-hook boundary for the search fetch
+
+- **Did:** Decided how to split the fetch logic out of `App`. The refactor comes next.
+- **Options considered:**
+  - (a) Keep it inline in `App`.
+  - (b) A custom hook.
+  - (c) Plain async fetch functions in a module, with the effect staying in `App`.
+  - (d) A hook that uses those plain functions.
+
+  Criteria: reuse by the per-item refetch (Feature 4), how each layer is tested (calling a function
+  directly vs `renderHook` vs rendering the whole component), readability of `App`, the hook's
+  inputs/outputs, the cost of extra layers. Reading: react.dev "Reusing Logic with Custom Hooks";
+  `docs/hooks.md` → Custom Hooks.
+
+- **Decision & justification:** (d), a hook built on plain fetch functions, with the signature
+  `useX(city, units) => { status, data, fetchError }` (name to be chosen). Student: "useEffect read city and
+  units, ResultArea needs fetchError, data, status. [Refetch] needs just fetch for weather data, not for
+  location." So the forecast function is reusable on its own for saved items, which already have
+  coordinates.
+- **Concepts explained:** A hook's interface is its inputs (what the effect reads) and its outputs (what
+  the UI renders). Test layers: plain functions with a stubbed `fetch`, hooks with `renderHook` + `waitFor`,
+  inline logic only by rendering the whole component. The cost of extraction is worth paying when a piece
+  is reused or hard to test where it sits.
+- **TODO:** Implement the module of fetch functions plus the hook; slim down `App`.
+
+## 2026-12-12 — Fetch refactor: `src/api/` + `useForecastData` hook
+
+- **Did:** The student extracted `fetchLocation(city, signal)` and
+  `fetchForecastData(latitude, longitude, units, signal)` into `src/api/`; these are plain functions with
+  no React, which return or throw. `useForecastData(city, units)` in `src/hooks/` owns `status`, `data`,
+  `fetchError` and the effect, with abort handling and cleanup. `App` keeps only `city` and `units`, calls
+  the hook, and passes the results to `ResultArea`, which only displays. Fixes during review: the abort
+  check and `error.message` mapping had been lost in the move and were restored; the `<h1>` was restored so
+  the smoke test passes; the coordinates check became `typeof … === 'number'` (an inverted
+  `Number.isNaN` check had briefly broken every search). Both `max-lines-per-function` warnings are gone.
+- **Options considered:** Call the hook in `ResultArea` (fetch and display together) vs in `App` (pass the
+  results down). Criteria: whether Feature 4's saved list can reach the current result, data flowing only
+  downward between siblings.
+- **Decision & justification:** Hook in `App`. Student: "data should live in App so we can use it in
+  different parts of our app." (At first the student said they moved it "because you asked". The coach
+  pointed out that the question wasn't a hint, and the student then gave their own reason.)
+- **Concepts explained:** A refactor must not change behaviour (compare with `git diff`). Delete
+  commented-out code rather than keeping it, since git keeps history. `typeof` vs `Number.isNaN` for
+  checking a value's type.
+- **TODO:**
+  - Replace `as` and the annotated `.json()` with `unknown` + type guards.
+  - Store only `{ tempC, code, fetchedAt }`-style weather rather than the whole response.
+  - Delete the commented-out params in `fetchForecastData.ts`.
+  - Rename the shadowed `onSearch` params; move the inline comments in `types.ts`.
