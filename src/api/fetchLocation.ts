@@ -16,9 +16,9 @@ export async function fetchLocation(city: string, signal: AbortSignal) {
     throw new Error('City with this name not found');
   }
 
-  const { latitude, longitude } = results[0];
-  if (typeof latitude === 'number' && typeof longitude === 'number') {
-    return { latitude, longitude };
+  const { latitude, longitude, name } = results[0];
+  if (typeof latitude === 'number' && typeof longitude === 'number' && typeof name === 'string') {
+    return { latitude, longitude, name };
   }
   throw new Error('Coordinates are not valid');
 }

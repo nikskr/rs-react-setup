@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useReducer, useState } from 'react';
 import { SearchBar } from './components/SearchBar/SearchBar';
-import { type Units } from './types/types';
+import { type SavedLocation, type SearchResult, type Units } from './types/types';
 import ResultArea from './components/ResultArea/ResultArea';
 import { useForecastData } from './hooks/useForecastData';
+import { savedLocationsReducer } from './reducers/reducer';
+import { toSavedLocation } from './utils/toSavedLocation';
+import SavedLocations from './components/SavedLocations/SavedLocations';
 
 /**
  * Placeholder starting point.
@@ -17,6 +20,31 @@ export function App() {
   const [units, setUnits] = useState<Units>('metric');
 
   const { status, data, fetchError } = useForecastData(city, units);
+  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+
+  function handleSave(result: SearchResult) {
+    const location = toSavedLocation(result);
+    dispatch({ type: 'added', location });
+  }
+
+  function handleRemove(id: string) {
+    dispatch({ type: 'removed', id });
+  }
+
+  function handleRefetch(id: string) {
+    dispatch({ type: 'refetch_started', id });
+  }
+
+  const handleRefetchError = useCallback((id: string, error: string) => {
+    dispatch({ type: 'refetch_failed', id, error });
+  }, []);
+
+  const handleRefetchSuccess = useCallback(
+    (id: string, weather: NonNullable<SavedLocation['weather']>) => {
+      dispatch({ type: 'refetch_succeeded', id, weather });
+    },
+    [],
+  );
 
   return (
     <main>
@@ -27,7 +55,14 @@ export function App() {
           setUnits(units);
         }}
       />
-      <ResultArea status={status} data={data} fetchError={fetchError} />
+      <ResultArea status={status} data={data} fetchError={fetchError} onSave={handleSave} />
+      <SavedLocations
+        onRefetchError={handleRefetchError}
+        onRefetchSuccess={handleRefetchSuccess}
+        onRefetch={handleRefetch}
+        onRemove={handleRemove}
+        savedLocations={savedLocations}
+      />
     </main>
   );
 }

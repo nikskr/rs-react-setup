@@ -1,23 +1,39 @@
-import type { Status, WeatherDataResponse } from '../../types/types';
+import type { SearchResult, Status } from '../../types/types';
 
 type Props = {
   status: Status;
-  data: WeatherDataResponse | undefined;
+  data: SearchResult | undefined;
   fetchError: string;
+  onSave: (data: SearchResult) => void;
 };
 
 const ResultArea = (props: Props) => {
+  if (props.status === 'idle') {
+    return <div>Enter location to get forecast</div>;
+  }
+
+  if (props.status === 'loading') {
+    return <output>Loading...</output>;
+  }
+
+  if (props.status === 'error') {
+    return <div role="alert">{props.fetchError}</div>;
+  }
+
+  const { data } = props;
+
+  if (!data) {
+    return null;
+  }
+
   return (
-    <>
-      {props.status === 'idle' && <div>Enter name for search</div>}
-      {props.status === 'loading' && <output>Loading</output>}
-      {props.status === 'error' && <div role="alert">{props.fetchError}</div>}
-      {props.status === 'success' && (
-        <div>
-          {props.data?.current.temperature_2m} {props.data?.current_units.temperature_2m}
-        </div>
-      )}
-    </>
+    <div>
+      <div>
+        {props.data?.units === 'metric' && `${props.data?.temperature} ℃`}
+        {props.data?.units === 'imperial' && `${props.data?.temperature} ℉`}
+      </div>
+      <button onClick={() => props.onSave(data)}>Save</button>
+    </div>
   );
 };
 

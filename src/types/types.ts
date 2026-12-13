@@ -61,3 +61,13 @@ export interface WeatherDataResponse {
     weather_code: number;
   };
 }
+
+export interface SearchResult {
+  name: string;
+  latitude: number;
+  longitude: number;
+  units: Units;
+  temperature: number;
+  code: number;
+  fetchedAt: number;
+}

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { Status, Units, WeatherDataResponse } from '../types/types';
+import type { SearchResult, Status, Units } from '../types/types';
 import { fetchForecastData } from '../api/fetchForecastData';
 import { fetchLocation } from '../api/fetchLocation';
 
 export function useForecastData(city: string, units: Units) {
   const [status, setStatus] = useState<Status>('idle');
-  const [data, setData] = useState<WeatherDataResponse>();
+  const [data, setData] = useState<SearchResult | undefined>();
   const [fetchError, setFetchError] = useState('');
 
   useEffect(() => {
@@ -19,9 +19,17 @@ export function useForecastData(city: string, units: Units) {
       setStatus('loading');
       setFetchError('');
       try {
-        const { latitude, longitude } = await fetchLocation(city, controller.signal);
+        const { latitude, longitude, name } = await fetchLocation(city, controller.signal);
         const result = await fetchForecastData(latitude, longitude, units, controller.signal);
-        setData(result);
+        setData({
+          name,
+          latitude,
+          longitude,
+          units,
+          temperature: result.current.temperature_2m,
+          code: result.current.weather_code,
+          fetchedAt: Date.now(),
+        });
         setStatus('success');
       } catch (error) {
         if (controller.signal.aborted) return;
