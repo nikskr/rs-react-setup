@@ -221,3 +221,189 @@
   - Store only `{ tempC, code, fetchedAt }`-style weather rather than the whole response.
   - Delete the commented-out params in `fetchForecastData.ts`.
   - Rename the shadowed `onSearch` params; move the inline comments in `types.ts`.
+
+## 2026-12-12 — State tool for saved locations: `useReducer`
+
+- **Did:** Chose the state tool for the saved-locations collection (Feature 4). No code yet.
+- **Options considered:** `useState` vs `useReducer` for the `SavedLocation[]` collection plus each item's
+  fetch lifecycle. Criteria: keeping add/remove/refetch updates consistent, expressing one item's
+  `idle → loading → success/error`, testing the update logic in isolation. Reading: `docs/hooks.md` → Basic
+  Hooks (`useState`), Advanced Hooks (`useReducer`, "Comparing useState and useReducer").
+- **Decision & justification:** `useReducer`. Student: "to make scalable, simple logic with pure functions
+  for easy testing". The student's analysis, in their words:
+  - Consistency: "useReducer collects all mutation logic in single pure function, so all transform rules
+    are put in single place".
+  - Lifecycle: "useState requires array handler to find special element and change its status. useReducer
+    gets action from component without understanding array structure".
+  - Testing: "pure function, we can import it in test and call imperatively".
+- **Concepts explained:** `useState` with pure helper functions outside the component is also testable,
+  so the real difference is whether the rules sit together in one function or in separate helpers.
+- **TODO:** Design the action types (add, remove, refetch start/success/error); write the reducer;
+  "Save" button on the current result; `SavedLocations` list; per-item refetch via `useEffect`;
+  persistence via `useLocalStorage` (Feature 5).
+
+## 2026-12-12 — Saved-locations action design, duplicates, temperature storage
+
+- **Did:** The student wrote the `Action` union: `added` (full `SavedLocation`), `removed` (`id`),
+  `refetch_started` (`id`), `refetch_succeeded` (`id` + `SavedLocation['weather']`), `refetch_failed`
+  (`id` + `error`). Changed `refetch_succeeded` from the raw `WeatherDataResponse` to the stored weather
+  shape. Corrected during review: refetch actions identify the item by `id`, not by name (several cities
+  share a name).
+- **Options considered:**
+  - Where `id` / `fetchedAt` are created: inside the reducer vs before dispatch.
+  - Where `Action` lives: `types.ts` vs next to the reducer.
+  - What counts as a duplicate: same name, same coordinates, same coordinates + units.
+  - Temperature storage, since the fixed shape says `tempC` but items have `units`: (a) always store
+    Celsius and convert at display vs (b) store the value in the item's units. Criteria: does the field
+    name stay truthful, what happens to the cache if units change, where conversion lives and how it's
+    tested, the effect on `fetchForecastData`.
+- **Decision & justification:**
+  - `id` / `fetchedAt` are created before dispatch. Student: "pure functions can't make side effects".
+    Refined: the real issue is that they return a different value on every call.
+  - `Action` lives with the reducer. Student: "It's a better way to save actions type with reducer."
+  - Same coordinates = duplicate, so the same place in the other units is also rejected. The student
+    confirmed this consequence.
+  - Temperature: (a′). Searches fetch in the selected units; saved items always store Celsius in `tempC`
+    (a °F result is converted to °C before dispatching `added`, and saved imperial items convert back for
+    display). Student: "According to task we need to choose unit to fetch, but savedLocation requires
+    tempC, which supposes Celsius, so I'll use units to fetch, but save with Celsius." (TASK.md Feature 3:
+    "fetch current weather … in the selected units".) Alternative considered: (a), fetch Celsius
+    everywhere and convert only for display.
+- **Concepts explained:** Identify items by `id`, not a display field. Indexed access types
+  (`SavedLocation['weather']`) and `NonNullable`. Non-deterministic values (`randomUUID`, `Date.now`) don't
+  belong in a reducer.
+- **TODO:** `NonNullable` on the `refetch_succeeded` payload; °F→°C helper (used before saving) and °C→°F
+  helper (used when displaying saved imperial items); decide which unit the per-item refetch requests;
+  write the reducer with the duplicate check.
+
+## 2026-12-12 — Saved-locations reducer + temperature helpers
+
+- **Did:** The student wrote `src/reducers/reducer.ts`, holding the `Action` union (with `NonNullable` on
+  the weather payload) and a pure reducer:
+  - `added` returns the state unchanged when an item with the same coordinates already exists;
+  - `removed` filters by `id`;
+  - `refetch_started` sets `'loading'` and clears `error`;
+  - `refetch_succeeded` / `refetch_failed` update only the matching item via `map` + spread, with the
+    callback typed `(location): SavedLocation`.
+
+  There's no `default`, so TypeScript enforces that every action is handled through the declared return
+  type. Also wrote `src/utils/degreesConversion.ts` with `celsiusToFahrenheit` and `fahrenheitToCelsius`.
+  Bugs found and fixed in review:
+  - inverted `filter` in `removed`;
+  - swapped conversion formulas;
+  - `map` callbacks returning nothing (`void[]`);
+  - objects mutated inside `map`;
+  - semicolons inside arrow-expression bodies;
+  - `'loading'` widened to `string`;
+  - the duplicate check also compared `name`, against the logged rule.
+
+- **Options considered:** No new decision. This carries out the `useReducer` decision and the action
+  design.
+- **Decision & justification:** See the 2026-12-12 entries.
+- **Concepts explained:**
+  - Immutable updates: `map` + `{ ...item, field }`. Student: "objects store by links and we mutate our
+    old object with this notation". Refined: spreading an array is a shallow copy; the objects inside are
+    still shared.
+  - `filter` keeps the items for which the callback returns true.
+  - `map` builds its result from the callback's return values.
+  - Expression-bodied arrows can't contain `;`.
+  - Literal widening in object literals, fixed by annotating the callback's return type.
+  - Exhaustive switches.
+  - camelCase for functions vs PascalCase for components.
+- **TODO:** Wire `useReducer` into `App`; "Save" button on the search result; `SavedLocations` list with
+  remove/refetch; per-item refetch through `useEffect`; persistence via `useLocalStorage` (Feature 5);
+  reducer and conversion unit tests (Feature 8).
+
+## 2026-12-12 — Plan for "Save" (Feature 4)
+
+- **Did:** Planned the Save flow; `fetchLocation` now also returns the city `name`.
+- **Options considered:**
+  - Where `useReducer` lives (`App` vs a child).
+  - When Save is shown.
+  - How the hook exposes location info: a second return value vs one combined result.
+  - What `data` holds: the full `WeatherDataResponse` vs only the fields used.
+  - Where the °F→°C conversion and item building go: inline in `App` vs a pure helper.
+- **Decision & justification:**
+  - `useReducer` in `App`, following the earlier reasoning that shared data lives in `App`.
+  - Save only on `'success'`.
+  - One combined result object returned as `data`.
+  - Only temperature and code kept. Student: "we are needed only them according to task".
+  - New items get `status: 'success'`. Student: it "describes it honestly, but we can't prove that it's
+    fresh data without fetchedAt".
+  - Conversion and item building in a small helper. Student: "we need to split our code in small pieces
+    to make testing more effective and make our code more readable".
+  - The combined `data` holds everything `SavedLocation` describes. `fetchedAt` is taken from the fetched
+    data, not from the Save click. Student: "because we can define time of forecast receiving". (See the
+    note below on `current.time`.)
+- **Concepts explained:** —
+- **TODO:** Implement it: combined `data` from the hook, `useReducer` in `App`, Save button + helper,
+  temporary debug output; test with Paris, Paris again, London.
+
+## 2026-12-13 — Search result vs saved item
+
+- **Did:** The hook's `data` no longer pretends to be a `SavedLocation` (an earlier draft hard-coded
+  `id: '1'` and copied a stale `status` snapshot from inside the effect). `fetchedAt` is now `Date.now()`
+  when the forecast resolves.
+- **Options considered:**
+  - `fetchedAt`: the API's `current.time` (when the sensor reading was taken; a string with no timezone
+    marker) vs `Date.now()` when the response arrives.
+  - New item status: `'idle'` vs `'success'`.
+  - Id: `Date.now()` (millisecond collisions) vs `crypto.randomUUID()`.
+  - Where °F→°C happens: in the hook vs in the save helper.
+- **Decision & justification:**
+  - `fetchedAt = Date.now()` on fetch. Student: `current.time` is "time of getting data from sensor".
+  - A new item keeps `'success'`. Student: "idle is not correct status for this situation".
+  - `crypto.randomUUID()`, called in the save helper.
+  - Convert only when saving; the search result keeps the temperature in its fetched units. Student: "i
+    need to convert degrees only after saving". (Reason for preferring this over converting in the hook
+    wasn't stated; the coach had pointed out the °F→°C→°F round trip.)
+- **Concepts explained:** A search result is not a saved item (it has no `id` and no per-item `status`).
+  `Omit<T, K>`. Naming shared types. Stale state snapshots inside effects. `Date.now()` collisions vs
+  `randomUUID()`.
+- **TODO:** Search-result type; save helper (id, status, °F→°C); `useReducer` in `App`; Save button.
+
+## 2026-12-13 — Save flow working (Feature 4, part 1)
+
+- **Did:**
+  - New `SearchResult` type (name, coordinates, units, `temperature` in the fetched units, code,
+    `fetchedAt`); the hook returns it.
+  - `ResultArea` shows the temperature with °C/°F, an idle prompt, and a Save button only on success.
+  - `toSavedLocation(result, id = crypto.randomUUID())` builds a `SavedLocation`: status `'success'`,
+    °F→°C for imperial. The id is a default parameter, so tests can pass a fixed one.
+  - `useReducer(savedLocationsReducer, [])` in `App`; Save dispatches `added`.
+  - Conversion helpers take `number`, reject non-finite input, and round to 1 decimal.
+  - Verified in the browser: Paris metric saved, Paris imperial rejected as a duplicate (same
+    coordinates), London imperial saved with `tempC: 7.6`.
+  - Bugs fixed in review: imperial temperatures converted twice for display; `if (tempC)` threw on 0;
+    `data!` non-null assertion; `| undefined` spreading through `onSave` / `handleSave` / the helpers.
+- **Options considered:** No new decision. This carries out the 2026-12-12/13 Save plan.
+- **Decision & justification:** See the earlier entries.
+- **Concepts explained:**
+  - Non-null assertion `!` is "trust me", like `as`.
+  - Narrowing a property access doesn't carry into callbacks; narrowing a `const` does.
+  - Fix the type at its source instead of widening every consumer.
+  - Default parameters as test seams.
+  - Truthiness vs `typeof` / `Number.isFinite`.
+- **TODO:** Delete dead `if (!result)` in `toSavedLocation`; run `pnpm format:fix`; `SavedLocations`
+  component with remove + per-item refetch through `useEffect`; `useLocalStorage` (Feature 5).
+
+## 2026-12-13 — Per-item refetch design (Features 4 + 6)
+
+- **Did:** Planned remove and refetch for saved items. No code yet.
+- **Options considered:**
+  - What triggers the refetch effect: the click itself vs a status change caused by the click.
+  - Where the effect lives: (a) one effect in `App` / a hook that watches the whole list vs (b) one effect
+    per `SavedLocationItem` component. Criteria: avoiding duplicate in-flight requests, cleanup when an
+    item is removed mid-request, readability, testability.
+  - Refetch units: the item's own units (then convert to °C) vs always Celsius.
+- **Decision & justification:**
+  - The click dispatches `refetch_started`; the item's `status` (`'loading'`) is the effect's trigger.
+    Student: "click updates the status which we can put as dependency in effect to load data".
+  - (b) An effect in `SavedLocationItem`. Student: "we can cleanup our fetch with return statement in
+    effect if user deleted item … small SavedLocationItem is easier for reading and testing."
+  - Refetch in the item's saved units. Student: "use its defined units from first fetch". Consistent
+    with (a′): the °F result is converted to °C before dispatching `refetch_succeeded`.
+- **Concepts explained:** Effects run on render + dependency change, not on clicks. Unmounting a
+  component runs its effect cleanup.
+- **TODO:** Build `SavedLocations` + `SavedLocationItem`: remove, refetch, and the per-item effect with
+  abort + error mapping.
