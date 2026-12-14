@@ -443,7 +443,9 @@
     `'loading'` status after a reload, testing with `renderHook`. Reading: react.dev "Reusing Logic with
     Custom Hooks"; `useReducer` → "Avoiding recreating the initial state".
 - **Decision & justification:**
-  - Feature 6: (a) `useCallback`. Declined by student: chosen without a reason. Justification still owed.
+  - Feature 6: (a) `useCallback`. Justification given later (2026-12-15). Student: "Wrapping callback in
+    useCallback in App keeps their function references stable across parent re-renders so the child's
+    fetch effect doesn't unnecessarily re-run or abort mid-flight when unrelated state in App updates."
   - Feature 5: (a). Student: "It makes hook reusable and allows to sync with useReducer through useEffect
     easily."
 - **Concepts explained:**
@@ -514,3 +516,71 @@
   re-throw. In development React logs caught errors itself as well.
 - **TODO:** Implement the `ErrorBoundary` class (`getDerivedStateFromError`, `componentDidCatch`, reset)
   and `CrashTest`; browser test: crash → fallback while the other section works → Try again → recovers.
+
+## 2026-12-15 — Error Boundary implemented (Feature 7)
+
+- **Did:**
+  - `src/components/ErrorBoundary/ErrorBoundary.tsx`: a typed class `Component<Props, State>` with an
+    optional `fallbackMessage`. `getDerivedStateFromError` → `{ hasError: true }`. `componentDidCatch` →
+    `console.error(error, errorInfo)`. The fallback has `role="alert"` and a "Try again" button that
+    resets `hasError` through an arrow-function class field.
+  - `src/components/CrashTest/CrashTest.tsx`: a button sets local `shouldThrow`, and the component throws
+    during render.
+  - `App` has two boundaries, one around `ResultArea` + `CrashTest` and one around `SavedLocations`.
+  - Student reported testing it in the browser.
+- **Options considered:** See the 2026-12-15 design entry.
+- **Decision & justification:** See the 2026-12-15 design entry.
+- **Concepts explained:** The student answered three explain-back questions later (2026-12-15), in their
+  own words:
+  - "getDerivedStateFromError runs during the render phase, componentDidCatch runs during the commit
+    phase, making side effects like logging safe".
+  - "Passing unbound class method loses its this binding, causing this.setState to throw at runtime".
+  - "React's development runtime automatically logs any error caught during rendering, componentDidCatch
+    also log[s] the second message".
+- **TODO:** Run `pnpm format:fix`; commit.
+
+## 2026-12-15 — Testing strategy (Feature 8)
+
+- **Did:** Chose the testing strategy. No tests written yet.
+- **Options considered:**
+  - What to test: pure functions, API functions, hooks, components. Criteria: logic that can break
+    silently, user-visible behaviour vs implementation detail, coverage per effort.
+  - Network mocking: (a) Vitest mocks (`vi.stubGlobal('fetch', …)` or `vi.mock` on the API modules) vs
+    (b) MSW. Criteria: which layer is mocked, setup cost, simulating not-found / HTTP 500 / offline.
+  - Reading: Vitest (Mocking), React Testing Library intro + guiding principles (`docs/README.md`).
+- **Decision & justification:**
+  - Scope: pure logic (reducer, type guards, helpers), the custom hooks, and key components. Reason not
+    stated, and "key components" not yet named.
+  - Mocking: (a) stub global `fetch`. Student: "It doesn't require unnecessary dependencies, it allows to
+    test API-functions and imitates different responses."
+- **Concepts explained:** Mocking at the `fetch` layer keeps the API functions under test; mocking the
+  modules skips them.
+- **TODO:** Name the key components and the rule for choosing them; write the tests, starting with the
+  pure logic; reach the coverage bar so CI passes.
+
+## 2026-12-15 — Unit tests written (Feature 8)
+
+- **Did:**
+  - 31 tests in 14 files: the reducer (with a `makeLocation` factory, duplicate check by reference,
+    untouched items keep their reference), the type guards, the conversion helpers, `toSavedLocation`,
+    `setStatusForInitialLocations`, the API functions, `useForecastData`, `useLocalStorage`, and the
+    `SearchBar`, `ResultArea`, `SavedLocationItem` and `ErrorBoundary` components.
+  - Coverage: 92.6% statements, 94.7% branches, 85.2% functions, 93.2% lines. Lint, format and the
+    type-check pass.
+- **Options considered:** Mocking layer per test level: stub `fetch` everywhere vs stub `fetch` for the
+  API functions and `vi.mock` the API modules for hooks and components.
+- **Decision & justification:** Layered mocking, refining the earlier "stub `fetch`" decision. Student:
+  "We test API directly through stub global 'fetch', but in hook tests we mock API modules to pass
+  necessary responses and errors directly."
+- **Concepts explained:** The student explained, in their own words:
+  - `waitFor`: "necessary to save expect statement from sync call". Refined: the effect and the fetch
+    resolve after render; `waitFor` retries the assertion until it passes or times out.
+  - `clearAllMocks`: "reset call's counters and mockResolvedValueOnce". Corrected: `clearAllMocks` clears
+    call history only; queued `…Once` implementations are removed by `mockReset` / `resetAllMocks`.
+  - `toBe` vs `toEqual`: "toEqual checks only array content, toBe checks links".
+
+  Coach suggestions: split multi-behaviour `it` blocks; annotate rather than use `as` on complete fixtures;
+  add the `u` regex flag.
+
+- **TODO:** Commit the tests; deploy (Vite `base` + GitHub Pages workflow); open the PR into
+  `functional-components` with the live link.
