@@ -1,4 +1,4 @@
-import { useCallback, useReducer, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { type SavedLocation, type SearchResult, type Units } from './types/types';
 import ResultArea from './components/ResultArea/ResultArea';
@@ -6,6 +6,9 @@ import { useForecastData } from './hooks/useForecastData';
 import { savedLocationsReducer } from './reducers/reducer';
 import { toSavedLocation } from './utils/toSavedLocation';
 import SavedLocations from './components/SavedLocations/SavedLocations';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { isSavedLocationArray } from './utils/typeGuard';
+import { setStatusForInitialLocations } from './utils/setStatusForInitialLocations';
 
 /**
  * Placeholder starting point.
@@ -16,11 +19,25 @@ import SavedLocations from './components/SavedLocations/SavedLocations';
  * you go, and record each decision in CHANGELOG.md.
  */
 export function App() {
+  const [storedLocations, setStoredLocations] = useLocalStorage<SavedLocation[]>(
+    'weather-saved-locations',
+    [],
+    isSavedLocationArray,
+  );
+
   const [city, setCity] = useState('');
   const [units, setUnits] = useState<Units>('metric');
 
   const { status, data, fetchError } = useForecastData(city, units);
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+  const [savedLocations, dispatch] = useReducer(
+    savedLocationsReducer,
+    storedLocations,
+    setStatusForInitialLocations,
+  );
+
+  useEffect(() => {
+    setStoredLocations(savedLocations);
+  }, [savedLocations, setStoredLocations]);
 
   function handleSave(result: SearchResult) {
     const location = toSavedLocation(result);
