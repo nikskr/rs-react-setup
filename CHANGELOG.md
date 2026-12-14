@@ -484,3 +484,33 @@
 - **TODO:** Tighten `isSavedLocationArray` (narrow `item`, use `isUnits`, add a status check, check
   `weather`); comment the empty `catch`; `import type { Dispatch, SetStateAction }`; run
   `pnpm format:fix`; browser test (reload / remove + reload / corrupted value); commit.
+  - Done 2026-12-15: `isRecord` narrowing, `isUnits` / `isStatus` / `isWeatherData` guards, commented
+    `catch`, explicit type imports. All checks pass.
+
+## 2026-12-15 — Error Boundary design (Feature 7)
+
+- **Did:** Designed the Error Boundary. No code yet.
+- **Options considered:** Criteria: where the boundary sits (whole app vs part of the tree), what the
+  fallback shows, how the user recovers, what gets logged, how a test button can cause an error during
+  render (a `throw` in `onClick` isn't caught). Reading: react.dev "Catching rendering errors with an
+  Error Boundary" (`docs/README.md`).
+- **Decision & justification:**
+  - Placement: around `ResultArea` and `SavedLocations`, not the whole app. Student: "so error occurred
+    in one of them will not cause app crash. So we could use SearchBar or manage savedLocations list."
+  - Fallback: a human-readable message with `role="alert"` and a "Try again" button that resets the
+    boundary's state.
+  - Logging: `componentDidCatch(error, errorInfo)` → `console.error` with the error and
+    `errorInfo.componentStack`.
+  - Test trigger: the click handler sets a boolean in state, and the component throws during the
+    re-render. (This solves the "Lesson 4" puzzle.)
+- **Concepts explained:** —
+  - Two boundaries, one per section. Student: "if ResultArea crashes only the result block is replaced
+    by fallback, while SavedLocations still available".
+  - The trigger's `shouldThrow` state lives inside `<CrashTest />`, within the boundary. Student: "React
+    unmounts the broken subtree and destroys that component's state when the crash happens", so
+    "Try again" re-mounts it with fresh state and recovers.
+- **Concepts explained:** A shared boundary hides every section it wraps, while per-section boundaries
+  isolate failures. State placed above the boundary survives the crash, so a reset would immediately
+  re-throw. In development React logs caught errors itself as well.
+- **TODO:** Implement the `ErrorBoundary` class (`getDerivedStateFromError`, `componentDidCatch`, reset)
+  and `CrashTest`; browser test: crash → fallback while the other section works → Try again → recovers.
