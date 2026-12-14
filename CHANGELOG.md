@@ -407,3 +407,80 @@
   component runs its effect cleanup.
 - **TODO:** Build `SavedLocations` + `SavedLocationItem`: remove, refetch, and the per-item effect with
   abort + error mapping.
+
+## 2026-12-15 — Saved list + per-item refetch done (Features 4 + 6); `useLocalStorage` design (Feature 5)
+
+- **Did:**
+  - Feature 4/6 (committed in `e849528`). `SavedLocations` renders `<li key={id}>` items.
+    `SavedLocationItem`:
+    - shows the name, the temperature in the item's own units, Remove, and Refetch (disabled while
+      loading), plus `<output>` Loading and a `role="alert"` error inside the item;
+    - runs its own `useEffect`, keyed on `status === 'loading'`, which calls `fetchForecastData` with the
+      item's coordinates and units, converts °F→°C, and reports through
+      `onRefetchSuccess` / `onRefetchError`;
+    - has abort cleanup, skips aborted requests, and maps network / `Error` / unknown errors.
+
+    `App` wraps the two refetch result handlers in `useCallback(…, [])`.
+
+  - Bugs fixed in review:
+    - the Rules of Hooks were broken twice (an early `return` above `useEffect`);
+    - there was no dependency array, and later `props` as a dependency;
+    - metric items were shown in °F;
+    - imperial refetches stored °F in `tempC`;
+    - an aborted request set `'error'` under StrictMode;
+    - the error state replaced the whole item, so it could not be retried or removed;
+    - callback types lacked `NonNullable`.
+  - Feature 5: design decision only, no code yet.
+- **Options considered:**
+  - Feature 6, keeping the refetch callbacks stable: (a) `useCallback` in `App` vs (b) passing `dispatch`
+    down (its identity is guaranteed stable). Reading: `docs/hooks.md` → Advanced Hooks → useCallback.
+  - Feature 5, the shape of `useLocalStorage` when the list lives in `useReducer`:
+    - (a) `useLocalStorage(key, initialValue)` → `[value, setValue]`, like `useState`;
+    - (b) a read/write-only sync hook (`useReducer`'s init function loads the list);
+    - (c) a `usePersistentReducer` wrapper.
+
+    Criteria: reusability, reading storage only once, corrupted or old stored data, a persisted
+    `'loading'` status after a reload, testing with `renderHook`. Reading: react.dev "Reusing Logic with
+    Custom Hooks"; `useReducer` → "Avoiding recreating the initial state".
+- **Decision & justification:**
+  - Feature 6: (a) `useCallback`. Declined by student: chosen without a reason. Justification still owed.
+  - Feature 5: (a). Student: "It makes hook reusable and allows to sync with useReducer through useEffect
+    easily."
+- **Concepts explained:**
+  - Function identity changes on every render; `useCallback`; `dispatch` is stable.
+  - Destructuring props for precise effect dependencies.
+  - Every hook comes before any early `return`.
+  - Unmounting runs the effect cleanup.
+- **TODO:**
+  - Feature 4: browser test results (only one item loading; remove mid-refetch leaves a clean console;
+    offline shows an error on the item).
+  - Feature 5: implement `useLocalStorage` and wire it to the reducer.
+  - Then Feature 7 (Error Boundary), Feature 8 (tests), deploy (Vite `base` + Pages workflow).
+
+## 2026-12-15 — `useLocalStorage` implemented (Feature 5)
+
+- **Did:**
+  - `src/hooks/useLocalStorage.ts`: generic `useLocalStorage<T>(key, initialValue, validate?)` →
+    `[value, setValue]`. It reads storage lazily inside `useState(() => …)`, guarded by `try/catch` and an
+    optional validator, and writes `JSON.stringify(value)` in an effect.
+  - `isSavedLocationArray` type guard.
+  - `App` loads the stored list as `useReducer`'s initial state, with the init function
+    `setStatusForInitialLocations` (`'loading'` → `'idle'`), and syncs the reducer state back to storage
+    in an effect.
+- **Options considered:** What to do with items persisted in `'loading'` status: leave them (they would
+  auto-refetch on mount) vs reset them on load.
+- **Decision & justification:** Reset `'loading'` → `'idle'` when loading from storage, so elements "will
+  not load after reload with status='loading'" (student).
+- **Concepts explained:** The student explained, in their own words:
+  - Lazy `useState` initialisation: "it is called once with mounting, not on every render".
+  - `useReducer`'s init function: "called once within initialization".
+  - The `catch` around `JSON.parse`: "if error occurs while app get data from localStorage, we return
+    defined value".
+
+  Coach notes: the guard leaves `item` as an implicit `any`; `units` / `status` / `weather` are
+  under-checked; `parsed as T` is unchecked when no validator is passed; the empty `catch` in `setItem`
+  needs a comment.
+
+- **TODO:** Tighten `isSavedLocationArray` (narrow `item`, use `isUnits`, add a status check, check
+  `weather`); comment the empty `catch`; `import type { Dispatch, SetStateAction }`; run
+  `pnpm format:fix`; browser test (reload / remove + reload / corrupted value); commit.
