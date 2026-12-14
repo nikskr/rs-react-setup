@@ -9,6 +9,8 @@ import SavedLocations from './components/SavedLocations/SavedLocations';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { isSavedLocationArray } from './utils/typeGuard';
 import { setStatusForInitialLocations } from './utils/setStatusForInitialLocations';
+import { CrashTest } from './components/CrashTest/CrashTest';
+import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
 
 /**
  * Placeholder starting point.
@@ -72,14 +74,19 @@ export function App() {
           setUnits(units);
         }}
       />
-      <ResultArea status={status} data={data} fetchError={fetchError} onSave={handleSave} />
-      <SavedLocations
-        onRefetchError={handleRefetchError}
-        onRefetchSuccess={handleRefetchSuccess}
-        onRefetch={handleRefetch}
-        onRemove={handleRemove}
-        savedLocations={savedLocations}
-      />
+      <ErrorBoundary fallbackMessage="Failed to display weather results.">
+        <ResultArea status={status} data={data} fetchError={fetchError} onSave={handleSave} />
+        <CrashTest />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <SavedLocations
+          onRefetchError={handleRefetchError}
+          onRefetchSuccess={handleRefetchSuccess}
+          onRefetch={handleRefetch}
+          onRemove={handleRemove}
+          savedLocations={savedLocations}
+        />
+      </ErrorBoundary>
     </main>
   );
 }
