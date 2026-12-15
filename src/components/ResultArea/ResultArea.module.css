@@ -1,0 +1,29 @@
+.container {
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  max-width: 300px;
+  width: 100%;
+  padding: 30px;
+  border: 1px solid black;
+  border-radius: 30px;
+  background-color: #c4e4ff;
+}
+
+.weatherInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.saveBtn {
+  align-self: flex-end;
+}
+
+.stub {
+  text-align: center;
+}

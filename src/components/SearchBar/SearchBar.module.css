@@ -1,0 +1,37 @@
+.form {
+  display: flex;
+  justify-content: space-around;
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.input,
+.select,
+.searchBtn {
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 16px;
+}
+
+.select:hover {
+  cursor: pointer;
+}
+
+.errorInfo {
+  align-self: flex-start;
+}
+
+.searchBtn {
+  align-self: center;
+}
