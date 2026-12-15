@@ -8,7 +8,7 @@ export function CrashTest() {
   }
 
   return (
-    <button type="button" onClick={() => setShouldThrow(true)}>
+    <button className="btn" type="button" onClick={() => setShouldThrow(true)}>
       Trigger test crash
     </button>
   );

@@ -1,0 +1,45 @@
+* {
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+li {
+  list-style-type: none;
+}
+
+body {
+  font-family: Roboto;
+  background-color: #8fc7f7;
+}
+
+.app-container {
+  padding: 0 20px;
+  margin: 0 auto;
+  max-width: 1200px;
+  width: 100%;
+}
+
+.header,
+.main {
+  width: 100%;
+  padding: 20px 0px;
+}
+
+.main__title {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.btn {
+  padding: 10px;
+  border-radius: 10px;
+  color: #fff;
+  background-color: #5478c4;
+}
+
+.btn:hover {
+  cursor: pointer;
+  color: #5478c4;
+  background-color: #fff;
+}

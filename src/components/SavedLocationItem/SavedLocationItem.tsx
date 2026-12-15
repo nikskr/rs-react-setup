@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { SavedLocation } from '../../types/types';
 import { celsiusToFahrenheit, fahrenheitToCelsius } from '../../utils/degreesConversion';
 import { fetchForecastData } from '../../api/fetchForecastData';
+import classes from './SavedLocationItem.module.css';
 
 type Props = {
   location: SavedLocation;
@@ -67,18 +68,26 @@ const SavedLocationItem = (props: Props) => {
     location.units === 'metric' ? weather.tempC : celsiusToFahrenheit(weather.tempC);
 
   return (
-    <div>
-      <h3>{location.name}</h3>
+    <div className={classes.container}>
+      <h4>{location.name}</h4>
       <p>
         {temperature} {location.units === 'metric' ? '℃' : '℉'}
       </p>
       <p>
         {location.weather?.fetchedAt && new Date(location.weather?.fetchedAt).toLocaleDateString()}
       </p>
-      <button onClick={() => props.onRemove(location.id)}>Remove</button>
-      <button disabled={location.status === 'loading'} onClick={() => props.onRefetch(location.id)}>
-        Refetch
-      </button>
+      <div className={classes.btnContainer}>
+        <button className="btn" onClick={() => props.onRemove(location.id)}>
+          Remove
+        </button>
+        <button
+          className="btn"
+          disabled={location.status === 'loading'}
+          onClick={() => props.onRefetch(location.id)}
+        >
+          Refetch
+        </button>
+      </div>
       {location.status === 'loading' && <output>Loading...</output>}
       {location.status === 'error' && <div role="alert">{location.error}</div>}
     </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Units } from '../../types/types';
 import { isUnits } from '../../utils/typeGuard';
+import classes from './SearchBar.module.css';
 
 type Props = {
   onSearch: (city: string, units: Units) => void;
@@ -13,6 +14,7 @@ export const SearchBar = (props: Props) => {
 
   return (
     <form
+      className={classes.form}
       onSubmit={(e) => {
         e.preventDefault();
         const value = city.trim();
@@ -25,19 +27,21 @@ export const SearchBar = (props: Props) => {
         }
       }}
     >
-      <div>
-        <label>
+      <div className={classes.container}>
+        <label className={classes.label}>
           <span>Location</span>
           <input
+            className={classes.input}
             type="text"
             placeholder="Enter location..."
             onChange={(e) => setCity(e.target.value)}
             value={city}
           />
         </label>
-        <label>
+        <label className={classes.label}>
           <span>Units</span>
           <select
+            className={classes.select}
             onChange={(e) => {
               if (isUnits(e.target.value)) {
                 setUnits(e.target.value);
@@ -50,9 +54,15 @@ export const SearchBar = (props: Props) => {
             <option value="imperial">Imperial</option>
           </select>
         </label>
-        {errorMessage && <div role="alert">{errorMessage}</div>}
+        {errorMessage && (
+          <div className={classes.errorInfo} role="alert">
+            {errorMessage}
+          </div>
+        )}
       </div>
-      <button type="submit">Search</button>
+      <button className={`btn ${classes.searchBtn}`} type="submit">
+        Search
+      </button>
     </form>
   );
 };

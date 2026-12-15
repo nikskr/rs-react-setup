@@ -11,6 +11,7 @@ import { isSavedLocationArray } from './utils/typeGuard';
 import { setStatusForInitialLocations } from './utils/setStatusForInitialLocations';
 import { CrashTest } from './components/CrashTest/CrashTest';
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
+import './styles.css';
 
 /**
  * Placeholder starting point.
@@ -66,27 +67,32 @@ export function App() {
   );
 
   return (
-    <main>
-      <h1>Weather dashboard</h1>
-      <SearchBar
-        onSearch={(city, units) => {
-          setCity(city);
-          setUnits(units);
-        }}
-      />
-      <ErrorBoundary fallbackMessage="Failed to display weather results.">
-        <ResultArea status={status} data={data} fetchError={fetchError} onSave={handleSave} />
-        <CrashTest />
-      </ErrorBoundary>
-      <ErrorBoundary>
-        <SavedLocations
-          onRefetchError={handleRefetchError}
-          onRefetchSuccess={handleRefetchSuccess}
-          onRefetch={handleRefetch}
-          onRemove={handleRemove}
-          savedLocations={savedLocations}
+    <div className="app-container">
+      <header className="header">
+        <SearchBar
+          onSearch={(city, units) => {
+            setCity(city);
+            setUnits(units);
+          }}
         />
-      </ErrorBoundary>
-    </main>
+      </header>
+      <main className="main">
+        <h1 className="main__title">Weather dashboard</h1>
+
+        <ErrorBoundary fallbackMessage="Failed to display weather results.">
+          <ResultArea status={status} data={data} fetchError={fetchError} onSave={handleSave} />
+          <CrashTest />
+        </ErrorBoundary>
+        <ErrorBoundary>
+          <SavedLocations
+            onRefetchError={handleRefetchError}
+            onRefetchSuccess={handleRefetchSuccess}
+            onRefetch={handleRefetch}
+            onRemove={handleRemove}
+            savedLocations={savedLocations}
+          />
+        </ErrorBoundary>
+      </main>
+    </div>
   );
 }

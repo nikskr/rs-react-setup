@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       return (
         <div role="alert">
           <p>{this.props.fallbackMessage ?? 'Something went wrong in this section.'}</p>
-          <button type="button" onClick={this.handleReset}>
+          <button className="btn" type="button" onClick={this.handleReset}>
             Try again
           </button>
         </div>

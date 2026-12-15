@@ -1,4 +1,5 @@
 import type { SearchResult, Status } from '../../types/types';
+import classes from './ResultArea.module.css';
 
 type Props = {
   status: Status;
@@ -9,15 +10,19 @@ type Props = {
 
 const ResultArea = (props: Props) => {
   if (props.status === 'idle') {
-    return <div>Enter location to get forecast</div>;
+    return <div className={classes.stub}>Enter location to get forecast</div>;
   }
 
   if (props.status === 'loading') {
-    return <output>Loading...</output>;
+    return <output className={classes.stub}>Loading...</output>;
   }
 
   if (props.status === 'error') {
-    return <div role="alert">{props.fetchError}</div>;
+    return (
+      <div className={classes.stub} role="alert">
+        {props.fetchError}
+      </div>
+    );
   }
 
   const { data } = props;
@@ -27,12 +32,15 @@ const ResultArea = (props: Props) => {
   }
 
   return (
-    <div>
-      <div>
+    <div className={classes.container}>
+      <div className={classes.weatherInfo}>
+        <h3>{props.data?.name}</h3>
         {props.data?.units === 'metric' && `${props.data?.temperature} ℃`}
         {props.data?.units === 'imperial' && `${props.data?.temperature} ℉`}
       </div>
-      <button onClick={() => props.onSave(data)}>Save</button>
+      <button className={`btn ${classes.saveBtn}`} onClick={() => props.onSave(data)}>
+        Save
+      </button>
     </div>
   );
 };
