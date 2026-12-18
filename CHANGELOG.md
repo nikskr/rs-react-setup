@@ -37,3 +37,12 @@
 - **Decision & justification:** Code-based — student wants the whole route tree in one code file to understand how TanStack Router works under the hood and to write the routing logic by hand; the `routeTree` will be exported from the router file so tests can build a router with `createRouter` + memory history.
 - **Concepts explained:** Generated files are excluded via linter/formatter ignore config, never with disable comments or `ts-ignore`; file-based nesting uses folders or dots in file names.
 - **TODO:** How `/$id` coexists with `/about` and the 404 page; data-loading approach.
+
+## 2026-12-18 — Router skeleton (Feature 2)
+
+- **Did:** Student installed `@tanstack/react-router` and wrote `src/router.tsx`: root route with a shared layout (header links + `<Outlet />`), `notFoundComponent`, index route `/` (placeholder list) and `/about`; exported `routeTree`, created the router and registered its type. `main.tsx` now renders `<RouterProvider>`. Pages are named components in `src/pages/` (`Home`, `About`, `NotFound`). Lint, build, unit and E2E smoke tests pass; formatting still to fix.
+- **Options considered:** n/a: implementation of the logged router, URL-schema and route-style decisions. The index path was briefly `/characters`, then reverted to `/` to match the logged schema.
+- **Decision & justification:** Implements the earlier logged decisions; no new design choice.
+- **Concepts explained:** `<Outlet />` renders the matched child route of the route it lives in (the same mechanism will nest the detail under the list); debugging a failing E2E test by reading the exact locator error rather than changing routes; passing components directly to `component:` rather than wrapping them.
+- **Skills used:** /code-review (run by student)
+- **TODO:** `pnpm format:fix`; extract the layout component; `<nav>` around header links and an `<h1>` on the 404 page; About page needs author info and the RS School React course link; remove or replace `App.tsx` and its test; next decision is the data-loading approach.
