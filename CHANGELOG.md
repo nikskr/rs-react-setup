@@ -46,3 +46,27 @@
 - **Concepts explained:** `<Outlet />` renders the matched child route of the route it lives in (the same mechanism will nest the detail under the list); debugging a failing E2E test by reading the exact locator error rather than changing routes; passing components directly to `component:` rather than wrapping them.
 - **Skills used:** /code-review (run by student)
 - **TODO:** `pnpm format:fix`; extract the layout component; `<nav>` around header links and an `<h1>` on the 404 page; About page needs author info and the RS School React course link; remove or replace `App.tsx` and its test; next decision is the data-loading approach.
+
+## 2026-12-19 — `App` wraps the router; smoke test made async
+
+- **Did:** `App` now renders `<RouterProvider router={router} />` (the router is still created once at module level in `router.tsx`); `main.tsx` renders `<App />` again. The header links are now a `<ul>` list inside `<nav>`; the 404 page uses an `<h1>`. `App.test.tsx` was fixed to `await screen.findByRole(...)` in an `async` test. Lint, build, unit and E2E tests pass.
+- **Options considered:** Keep `RouterProvider` in `main.tsx` vs wrap it in `App` vs move the whole route tree into `App.tsx`. Criteria: create the router once (not per render), keep the route tree in one file, testing with memory history vs the real browser URL.
+- **Decision & justification:** Wrap it in `App`, with routes kept in `router.tsx`. Student: "to keep alive the predefined test, and it's a more comfortable and understandable way for me."
+- **Concepts explained:** Why `createRouter` must not run inside a component body; `getBy*` (sync, returns an element) vs `findBy*` (returns a Promise, waits for async rendering, about 1 s default timeout). Student explained: the test needs `await` because `findByRole` resolves only after TanStack Router finishes rendering. jsdom doesn't implement `window.scrollTo` (harmless warning; it can be stubbed in `vitest.setup.ts`). Valid list markup (`<li>` inside `<ul>`) inside `<nav>`.
+- **TODO:** `pnpm format:fix` (`App.tsx`, `App.test.tsx`); pass components directly instead of `() => <X />` wrappers; extract the layout component; About page author info and course link; tests that need a specific URL will build a router from `routeTree` with memory history; next decision is the data-loading approach.
+
+## 2026-12-20 — Data-loading approach
+
+- **Did:** Chose how the list and detail load data (no code yet). Reviewed the earlier E2E failure: the student identified the missing "Character catalog" heading plus their own misunderstanding. In fact both A (heading text) and then B (`/` hitting the 404 page after the path moved to `/characters`) applied.
+- **Options considered:** A) fetch in components (`useEffect` + `fetch`); B) TanStack Router loaders (`loader`, `loaderDeps`, `pendingComponent`/`errorComponent`); C) TanStack Query (`useQuery`, optionally with loaders). Criteria: caching between pages, where loading/error is declared, aborting stale requests, mocking in Vitest, when to introduce TanStack Query, setup cost. Reading: TanStack Router docs (Data Loading, External Data Loading, Search Params), TanStack Query docs (Overview, Quick Start, Query Keys), React docs on `useEffect` data fetching.
+- **Decision & justification:** B, TanStack Router loaders. Student: the router has a built-in cache; it declares the pending and error components on the route and provides an `abortController` out of the box; using the built-in loader avoids redundant tools (TanStack Query is planned for later).
+- **Concepts explained:** Router loader cache (`staleTime`/`gcTime`); `pendingComponent` + `pendingMs`; loader context `abortController`; putting fetch functions in their own module so tests can mock them with `vi.fn()`/`vi.mock`.
+- **TODO:** Create the fetch module; add `validateSearch` (page defaults to 1, optional search) and a loader with `loaderDeps` on the list route; route-level pending/error components; then the detail route and how `/$id` coexists with the 404 page.
+
+## 2026-12-20 — Fetch module and "no results" handling
+
+- **Did:** Student created `src/api/consts.ts`, `src/api/fetchCharacters.ts` and `src/types.ts`. `fetchCharacters(page, signal, name?)` builds the query with `URLSearchParams`, adds `name` only when it is non-empty, passes the `AbortSignal` to `fetch`, throws when the response isn't OK, and has an explicit `Promise<CharacterResponse>` return type. Response types were modelled from the real API (a shared `CharacterPlacement` for origin/location, a `CharacterStatus` union).
+- **Options considered:** For a search with no matches (the API returns `404 {"error":"There is nothing here"}`): show the error block vs a calm empty state. For `name`: required vs optional.
+- **Decision & justification:** Empty state. Student: "User should see a calm empty state." `name` is optional "to sync with the optional search and avoid errors", and only added when present.
+- **Concepts explained:** The API's `name` filter parameter; `URLSearchParams` turns `undefined` into the string `"undefined"`; annotating `response.json()` is an unchecked assertion, not validation; union types for known API values.
+- **TODO:** Implement the 404 → empty-result branch before the generic throw (and decide on `?page=999`); `pnpm format:fix`; slice 2 `validateSearch`; explain-back on `loaderDeps`.
