@@ -3,6 +3,11 @@ import About from './pages/About';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 
+interface HomeSearch {
+  page: number;
+  search?: string;
+}
+
 const rootRoute = createRootRoute({
   component: () => (
     <>
@@ -10,7 +15,9 @@ const rootRoute = createRootRoute({
         <nav>
           <ul>
             <li>
-              <Link to="/">Home</Link>
+              <Link to="/" search={{ page: 1 }}>
+                Home
+              </Link>
             </li>
             <li>
               <Link to="/about">About</Link>
@@ -29,6 +36,20 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
+  validateSearch: (search: Record<string, unknown>): HomeSearch => {
+    const rawPage = Number(search.page);
+    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+
+    const searchQuery =
+      typeof search.search === 'string' && search.search.trim().length > 0
+        ? search.search
+        : undefined;
+
+    return {
+      page,
+      search: searchQuery,
+    };
+  },
   component: () => <Home />,
 });
 
