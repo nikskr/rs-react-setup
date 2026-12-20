@@ -85,4 +85,28 @@
 - **Options considered:** Route option values: element (`<Loader />`) vs component reference (`Loader`). Loading indicator semantics: `<div role="status">` vs `<output>` (lint rule `jsx-a11y/prefer-tag-over-role`).
 - **Decision & justification:** Component references, because "the route expects a component; TanStack Router passes `error` in itself." Chose `<output>` over `<div role="status">`: "it's the native HTML5 aria-live element for screen readers" (implicit `role="status"`, polite live region).
 - **Concepts explained:** JSX element vs component; the router renders route components and injects props; reading TS syntax errors (`;` vs `,` in object literals and function bodies); `role="status"` / `role="alert"`; testing loading and error states with DevTools throttling. The current unit test passes only because it hits the real API; student identified that `fetchCharacters` is what to replace with a mock (`vi.mock` / `vi.mocked`), deferred to the testing-strategy step.
-- **TODO:** CSS spinner as planned (keep readable text); is "No characters found" a heading or a message; commit; next are the pagination controls; the testing-strategy decision is pending.
+- **TODO (from list loader step):** CSS spinner as planned (keep readable text); is "No characters found" a heading or a message; commit; next are the pagination controls; the testing-strategy decision is pending.
+
+## 2026-12-21 — Pagination design (Feature 3)
+
+- **Did:** Settled the design of the pagination controls before writing them (no code yet).
+- **Options considered:** `<Link>` with `search` vs `<button>` + `navigate`; object vs `prev => …` function form of `search`; boundary handling (hide, disable, or render plain text; `<a>` has no native `disabled`); out-of-range pages (`?page=999`) vs no-match search, which both return a 404 that becomes the same empty response; pagination inline in `Home` vs a separate component. Reading: TanStack Router docs, Navigation (`Link` with `search`, `useNavigate`) and Search Params.
+- **Decision & justification:**
+  - **Links**: "pagination describes a page state that can be shared, and links add native browser features" (open in a new tab, URL on hover).
+  - **Function form** `search={(prev) => ({ ...prev, page: … })}` so `search` is kept while only `page` changes.
+  - **Boundaries**: Prev/Next use the TanStack `Link` `disabled` prop on page 1 and on the last page.
+  - **Any 404** (no search match or a page out of range) shows the same empty state; the pagination is hidden by an early return when `pages === 0`. The student first wanted the pagination shown on `?page=999`, then accepted that this contradicts `pages: 0` and that both cases are indistinguishable at the fetch layer.
+  - **Separate `Pagination` component**: "it contains isolated logic (boundary checks, search params); `Home` focuses on layout and data loading; dividing simplifies unit-test coverage of pagination."
+- **Concepts explained:** `Link` serializes search params itself (no manual `URLSearchParams`); an arrow function returning an object literal needs `({ … })`; `<a>` has no native `disabled`, so verify what `Link disabled` renders (`href`, `aria-disabled`).
+- **TODO:** Build `Pagination`; check the disabled link's DOM and keyboard behaviour; then the search input in the header (Feature 5).
+
+## 2026-12-21 — Pagination component built; detail stays open on page change
+
+- **Did:** Student built `src/components/Pagination/Pagination.tsx`: props `page` and `pages` come from `Home`; it returns early when `pages < 1`; it renders `<nav aria-label="Pagination">` with Prev/Next as `<Link to="." search={(prev) => ({ ...prev, page: … })}>` and TanStack `Link` `disabled` at the boundaries, plus "Page X of Y". `Home` reads `page` via `getRouteApi('/').useSearch()`, which removed a circular import of `indexRoute` from `router.tsx`. On empty results, "No characters found" becomes the page `<h1>`. Fixed during review: a copy-paste `aria-disabled={isLastPage}` on Prev.
+- **Options considered:** Props from `Home` vs `Pagination` reading search params itself. For an open detail when the page changes: close it (link to the list route) vs keep it open (`to="."`). `aria-current` on the "Page X of Y" text: keep vs remove.
+- **Decision & justification:**
+  - **Props from `Home`**: "easier to test without a TanStack wrapper for every test, and simpler to reuse."
+  - **The detail stays open when the page changes** (this **changes** the earlier URL-schema decision, "changing the page closes an open detail"). Student: "I'm going to put the `Outlet` in `Home`; I had planned to put it on the same level as `Home` when I decided to close it." The detail can therefore show a character that isn't on the visible page.
+  - **Remove `aria-current`**: "there is no list of pages in this case."
+- **Concepts explained:** Circular imports and why `getRouteApi` avoids them; `to="."` resolves to the current route (so from `/5` it stays on `/5`); `aria-current` marks the current item within a set of related items; a live region (e.g. `<output>`) is what would announce "Page X of Y" changes.
+- **TODO:** Remove `aria-current`; commit; be ready to give the user-facing reason for keeping the detail open; next is the header search (Feature 5).
