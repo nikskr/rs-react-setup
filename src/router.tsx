@@ -2,6 +2,9 @@ import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanst
 import About from './pages/About';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
+import { fetchCharacters } from './api/fetchCharacters';
+import Loader from './components/Loader/Loader';
+import ErrorComponent from './components/ErrorComponent/ErrorComponent';
 
 interface HomeSearch {
   page: number;
@@ -50,6 +53,19 @@ const indexRoute = createRoute({
       search: searchQuery,
     };
   },
+  loaderDeps: ({ search: { page, search } }) => ({
+    page,
+    search,
+  }),
+
+  loader: ({ deps, abortController }) =>
+    fetchCharacters({
+      page: deps.page,
+      signal: abortController.signal,
+      name: deps.search,
+    }),
+  pendingComponent: Loader,
+  errorComponent: ErrorComponent,
   component: () => <Home />,
 });
 
