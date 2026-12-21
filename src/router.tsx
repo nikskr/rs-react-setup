@@ -105,7 +105,9 @@ export const routeTree = rootRoute.addChildren([
   aboutRoute,
 ]);
 
-export const router = createRouter({ routeTree, basepath: import.meta.env.BASE_URL });
+const basepath = import.meta.env.BASE_URL === '/' ? undefined : import.meta.env.BASE_URL;
+
+export const router = createRouter({ routeTree, basepath });
 
 declare module '@tanstack/react-router' {
   interface Register {
