@@ -17,7 +17,7 @@ const Home = () => {
         ) : (
           <>
             <h1>Character catalog</h1>
-            <ul>
+            <ul aria-label="Characters">
               {characters.map((character) => (
                 <li key={character.id}>
                   <Link to="/$id" params={{ id: character.id }} search={{ search, page }}>
