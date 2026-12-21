@@ -110,3 +110,26 @@
   - **Remove `aria-current`**: "there is no list of pages in this case."
 - **Concepts explained:** Circular imports and why `getRouteApi` avoids them; `to="."` resolves to the current route (so from `/5` it stays on `/5`); `aria-current` marks the current item within a set of related items; a live region (e.g. `<output>`) is what would announce "Page X of Y" changes.
 - **TODO:** Remove `aria-current`; commit; be ready to give the user-facing reason for keeping the detail open; next is the header search (Feature 5).
+
+## 2026-12-21 — Header search design (Feature 5)
+
+- **Did:** Settled the header search design (no code yet).
+- **Options considered:** Search on each keystroke (debounced ~300 ms) vs on submit; a `<form>` with `onSubmit` vs a loose input; controlled vs uncontrolled input; whether the input reflects `search` from the URL; where a submit navigates from `/`, `/$id` and `/about` (always `/` vs keep the current path); how to clear the search; accessible name (`<label>` vs `aria-label`, `<search>` / `role="search"`). Reading: TanStack Router docs, Navigation (`useNavigate`, `useMatchRoute`); React docs on `<form>`, `<input>`, controlled vs uncontrolled.
+- **Decision & justification:**
+  - **Submit with a button**, not debounced typing: "input + button for better performance"; a debounce still fires a request per pause.
+  - **`<form onSubmit>`**: "it supports sending form data on submit, also by pressing Enter in the input"; the page reload is prevented in the handler.
+  - **Uncontrolled input**, read on submit: "a controlled input needs extra state synchronization after Back; uncontrolled avoids extra state, handlers and typing." Corrected along the way: controlled vs uncontrolled doesn't change the number of requests (only navigation triggers the loader).
+  - **The input reflects the URL `search`**: "visible state matching the URL is a requirement". Student's plan: `defaultValue` (applied only on mount) plus a `key` that changes with the search, so the input remounts on Back/Forward.
+  - **Submit always navigates to `/` with `page=1`**, closing an open detail: "keep my first plan." Chosen over keeping the current path for the list or detail.
+  - **Clearing**: an explicit reset button or link; an empty submit also shows the full list, because `validateSearch` turns a blank `search` into `undefined`.
+  - **Visible `<label>`**: "it helps both sighted users and screen readers."
+- **Concepts explained:** Requests come from navigation, not from re-renders; `defaultValue` applies only on mount; changing `key` remounts a component; using both `<label>` and `aria-label` makes `aria-label` override the visible label; `<search>` / `role="search"` landmark.
+- **TODO:** Build the search form in the header; consider a `<search>` landmark; reset control; check direct visits to `/?search=rick` and Back/Forward.
+
+## 2026-12-21 — Header search built (Feature 5)
+
+- **Did:** Student built `src/components/Search/Search.tsx` and rendered it in the root layout header. A `<search>` landmark wraps a `<form onSubmit>` with a visible `<label>` ("Search characters"), an uncontrolled `<input type="search" name="query">` with `defaultValue={search ?? ''}` and `key={search ?? ''}`, a submit button and a Reset button. Submit calls `preventDefault()`, reads and trims the value via `FormData`, then `navigate({ to: '/', search: { search: query || undefined, page: 1 } })`. Reset navigates to `/` with `page: 1` and no search. The current search is read with `useSearch({ strict: false })`, so the header works on `/about` and the 404 page too.
+- **Options considered:** `as SearchParams` cast plus a hand-written interface vs the router-inferred type of `useSearch({ strict: false })`; object vs `prev => …` form of `search` for an "always reset" navigation.
+- **Decision & justification:** Removed the cast and the duplicate interface (the router already infers a merged, all-optional search type). Object form, because the search always lands on `/?page=1&search=…` regardless of the previous params.
+- **Concepts explained:** `strict: false` on route hooks used in layouts rendered on every route; casts duplicating inferred types can drift out of sync; `<search>` landmark.
+- **TODO:** Commit; next is the detail route (Feature 4); the testing-strategy decision is pending (the unit test still hits the real API).
