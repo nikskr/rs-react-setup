@@ -5,6 +5,7 @@ import NotFound from './pages/NotFound';
 import { fetchCharacters } from './api/fetchCharacters';
 import Loader from './components/Loader/Loader';
 import ErrorComponent from './components/ErrorComponent/ErrorComponent';
+import Search from './components/Search/Search';
 
 interface HomeSearch {
   page: number;
@@ -27,6 +28,7 @@ const rootRoute = createRootRoute({
             </li>
           </ul>
         </nav>
+        <Search />
       </header>
       <main>
         <Outlet />
