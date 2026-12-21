@@ -11,7 +11,7 @@ const EMPTY_CHARACTER_RESPONSE: CharacterResponse = {
   results: [],
 };
 
-interface FetchCharacterParams {
+interface FetchCharactersParams {
   page: number;
   signal: AbortSignal;
   name?: string;
@@ -21,7 +21,7 @@ export async function fetchCharacters({
   page,
   signal,
   name,
-}: FetchCharacterParams): Promise<CharacterResponse> {
+}: FetchCharactersParams): Promise<CharacterResponse> {
   const params = new URLSearchParams({
     page: String(page),
   });
