@@ -16,11 +16,8 @@ import Search from './components/Search/Search';
 import { fetchCharacter } from './api/fetchCharacter';
 import CharacterNotFound from './components/CharacterNotFound/CharacterNotFound';
 import CharacterDetail from './components/CharacterDetail/CharacterDetail';
-
-interface HomeSearch {
-  page: number;
-  search?: string;
-}
+import { validateCharacterSearch } from './utils/validateCharacterSearch';
+import { parseCharacterId } from './utils/parseCharacterId';
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -51,20 +48,7 @@ const rootRoute = createRootRoute({
 const homeLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: '_home',
-  validateSearch: (search: Record<string, unknown>): HomeSearch => {
-    const rawPage = Number(search.page);
-    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
-
-    const searchQuery =
-      typeof search.search === 'string' && search.search.trim().length > 0
-        ? search.search
-        : undefined;
-
-    return {
-      page,
-      search: searchQuery,
-    };
-  },
+  validateSearch: validateCharacterSearch,
   loaderDeps: ({ search: { page, search } }) => ({
     page,
     search,
@@ -96,12 +80,7 @@ const characterRoute = createRoute({
   getParentRoute: () => homeLayoutRoute,
   path: '$id',
   params: {
-    parse: (params) => {
-      if (!/^[1-9]\d*$/u.test(params.id)) {
-        throw notFound({ routeId: rootRoute.id });
-      }
-      return { id: Number(params.id) };
-    },
+    parse: parseCharacterId,
     stringify: ({ id }) => ({ id: String(id) }),
   },
   loader: async ({ params: { id }, abortController }) => {
