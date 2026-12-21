@@ -191,3 +191,23 @@
 - **Decision & justification:** Student strengthened both assertions so the tests fail when the behaviour is wrong.
 - **Concepts explained:** A test must be able to fail for the right reason; targeting elements by role and name; the Pagination test confirmed that TanStack `Link disabled` renders `aria-disabled="true"`; commit often (the overwrite was only recoverable because the component had been committed).
 - **TODO:** `pnpm format:fix` and commit; optionally split the four long `describe` callbacks (lint warnings); E2E decision (B); 50/50 layout CSS; deploy.
+
+## 2026-12-22 — E2E scope and structure (Feature 9)
+
+- **Did:** Settled the Playwright strategy (no specs yet).
+- **Options considered:** Extra journeys beyond the required ones (direct `/5?page=2`, `/99999`, `/about`, Back/Forward); inline locators vs a page-object helper; live API vs `page.route()` mocks; `getByRole`/`getByLabel` vs test ids vs CSS selectors. Reading: `docs/README.md` (Playwright), Playwright docs (Locators, Page Object Models, Mock APIs).
+- **Decision & justification:**
+  - **Journeys:** the required ones (paginate, open/close a detail, search, 404) plus **Back/Forward**: direct `/5?page=2`, `/99999` and `/about` are already covered by the unit tests, "whereas real browser history navigation is the one user journey a real browser proves best."
+  - **Page object** (`goto()`, `search()`, `nextPage()`, `openCharacter()`): "at least 3–4 specs will search, paginate or open a character, so a button change only requires editing one place."
+  - **Live API with structural assertions** rather than hard-coded names: the URL becomes `page=2`; page 2's first name differs from page 1's; every result of a "rick" search contains "rick" (case-insensitive); the opened detail heading matches the clicked name.
+  - **`getByRole` / `getByLabel`**: "they survive CSS/DOM refactors without adding `data-testid` to production markup, and they verify accessible labels and roles automatically."
+- **Concepts explained:** Live-API flakiness and Playwright `retries`; web-first assertions (`await expect(...)`) retry until they pass or time out; after Back/Forward, also assert the search input and list match the URL.
+- **TODO:** Write `e2e/` page object and specs; replace the smoke spec; run `pnpm e2e` headless against the build.
+
+## 2026-12-22 — E2E specs (Feature 9)
+
+- **Did:** Student wrote `e2e/pages/CatalogPage.ts` (role/label locators: search input, Search/Reset buttons, results list items via `getByRole('list', { name: /characters/ })`, Prev/Next, detail `<h2>`, Close; actions `goto`, `search`, `nextPage`, `prevPage`, `openCharacter`, `close`) and five specs: `pagination` (`/` and `/?page=abc` become `?page=1`; Next/Prev change the list and the URL), `detail` (open from page 2, the heading matches the clicked name, the URL is `/<id>?page=2`, Close keeps `page=2`), `search` (`search=Rick&page=1`, every result contains "rick"), `history` (after two searches, Back/Forward keep the URL, search input and list in sync), `not-found` (`/abc` shows the 404 heading, "Return to Home" leads to `/?page=1`). Added `aria-label="Characters"` to the results `<ul>` so it has an accessible name. 7/7 pass headless against `pnpm build && pnpm preview`, using the live API with structural assertions.
+- **Options considered:** CSS `main ul > li` vs a role-based list locator; regex `/page=1/` (also matches `page=10`) vs `searchParams.get('page') === '1'`.
+- **Decision & justification:** Role-based list locator via an accessible name, consistent with the logged locator decision and better for screen-reader users; exact `searchParams` checks. The student verified in the browser that `/` becomes `/?page=1`, and turned that into an assertion.
+- **Concepts explained:** An accessible name on a `<ul>` enables `getByRole('list', { name })`; strict URL assertions; with a pending loader, the old UI stays visible until data arrives, so wait for the new content before reading `count()`.
+- **TODO:** Make `search.spec` wait for the new results before `count()`; delete `e2e/example.spec.ts`; commit; 50/50 layout CSS; optional: split the long `describe` blocks (lint warnings); deploy with SPA fallback; PR into `routing` with the live link.
