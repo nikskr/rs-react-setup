@@ -5,7 +5,7 @@ import './styles.css';
 export function App() {
   return (
     <div className="container">
-      <RouterProvider router={router} />;
+      <RouterProvider router={router} />
     </div>
   );
 }
