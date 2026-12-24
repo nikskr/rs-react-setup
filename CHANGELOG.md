@@ -62,3 +62,32 @@
 - **Decision & justification:** B — "to measure before/after."
 - **Concepts explained:** parent re-render re-renders all children by default; `useShallow` compares array elements by reference, so a replaced item object triggers a re-render while primitive ids compare by value; `Cart` subscribing to ids re-renders only on add/remove/clear, `CartRow` re-renders only for its own item.
 - **TODO:** After the plain `Cart` works, profile it, refactor to ids + `CartRow`, profile again, and record the result (evidence for the Context-vs-store rationale).
+
+## 2026-12-24 — `ProductList` fetching plan
+
+- **Did:** Planned `ProductList` state, effect cleanup, error handling and response typing. No code yet.
+- **Options considered:** state — separate `useState` flags vs one discriminated union; cleanup — `ignore` flag vs `AbortController`; response typing — `as Product[]` (no runtime check) vs hand-written type guard vs schema library (Zod/Valibot, `z.infer`). Reading: React "Fetching data in effects", MDN "Checking that the fetch was successful".
+- **Decision & justification:**
+  - One status union (`loading` / `error` / `success`) — "only a single status can exist at a moment."
+  - `AbortController`, `controller.abort()` in the effect cleanup.
+  - Check `response.ok` and switch to the error status on failure.
+  - Hand-written type guard — "response is an array of objects with primitives, so a guard avoids additional dependencies and bundle size."
+- **Concepts explained:** discriminated-union narrowing; setState after unmount is ignored in React 18+ — real risks are race conditions and StrictMode double effects; abort makes `fetch` reject with `AbortError`; `fetch` resolves on 4xx/5xx and rejects only on network failure.
+- **TODO:** Decide how `AbortError` is distinguished from real failures; whether the error variant carries `products`; guard must also validate nested `rating`.
+- **Follow-up (2026-12-24):** Abort is ignored via `error.name === 'AbortError'` or `signal.aborted` → return without setting state. The error variant carries only a message ("Failed to load products"), no `products`. Still open: whether the guard validates nested `rating`.
+
+## 2026-12-25 — `ProductList` implemented
+
+- **Did:** Student wrote `api/fetchProducts.ts` (`response.ok` check, guard validation), `guards/productsGuard.ts` (`isProduct` incl. nested `isRating`, `isProductArray`), `hooks/useProducts.ts` (discriminated-union state starting at `loading`, `AbortController` cleanup, abort ignored via `signal.aborted`), `ProductList` / `ProductCard`, and a static "Mini-shop" `<h1>` in `App` so the smoke test passes. First draft used three `useState`s + `idle`; after review it was brought back in line with the logged union decision (removed the idle flash and impossible state combinations).
+- **Options considered:** — (implementation of the 2026-12-24 plan)
+- **Decision & justification:** As logged on 2026-12-24; guard validates nested `rating`.
+- **Concepts explained:** first-render fallthrough with an `idle` state; impossible states with separate flags; `no-shadow`; why `.every(fn)` passes extra args (`map(parseInt)` pitfall); `role="status"` / `role="alert"` vs headings.
+- **TODO:** wire "Add to cart" to the store; guard does not check `category` though it is rendered; unused `Status` type; lint warnings (`max-lines-per-function`, `no-array-sort`, `no-array-callback-reference`); unit tests currently hit the real API.
+
+## 2026-12-25 — Store connected to UI + status semantics
+
+- **Did:** `ProductCard` selects `addItem` and `selectCartItemQuantity(product.id)`, button `type="button"`, shows "In cart: N". Verified manually that quantity survives a reload (`persist`). Guard now checks `category`. Loading state rendered as `<output>` (implicit `role="status"`), error as `<div role="alert">`.
+- **Options considered:** loading element — `<output>` vs `div` + `aria-live` vs disabling `prefer-tag-over-role`; error element — `<output role="alert">` vs a neutral element with `role="alert"`. Reading: MDN `<output>`.
+- **Decision & justification:** `<output>` for loading, neutral `<div role="alert">` for error — "`output` has an implicit `role='status'` for polite updates, whereas errors require an explicit `role='alert'` on a container, because HTML has no native alert element." (Justification initially owed, provided by student the same day.)
+- **Concepts explained:** implicit ARIA roles; `no-redundant-roles`; action selectors are stable references, so selecting `addItem` doesn't re-render the card.
+- **TODO:** remaining lint warnings; commit UI work; next: Cart + CartSummary or Header badge.
