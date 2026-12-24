@@ -1,0 +1,41 @@
+import type { Product } from '../types/types';
+import { selectCartItemQuantity, useCartStore } from '../store/store';
+
+interface ProductCardProps {
+  product: Product;
+}
+
+const ProductCard = ({ product }: ProductCardProps) => {
+  const addItem = useCartStore((s) => s.addItem);
+  const quantity = useCartStore(selectCartItemQuantity(product.id));
+  return (
+    <div>
+      <h3>{product.title}</h3>
+      <img src={product.image} alt={product.title} />
+      <div>
+        <dl>
+          <dt>Category:</dt>
+          <dd>{product.category}</dd>
+          <dt>Description:</dt>
+          <dd>{product.description}</dd>
+          <dt>Rating:</dt>
+          <dd>
+            {product.rating.rate} based on {product.rating.count} voices
+          </dd>
+        </dl>
+      </div>
+      <div>
+        <div>
+          <h4>Price</h4>
+          <p>{product.price}</p>
+        </div>
+        <button type="button" onClick={() => addItem(product)}>
+          Add to cart
+        </button>
+      </div>
+      <div>In cart: {quantity}</div>
+    </div>
+  );
+};
+
+export default ProductCard;

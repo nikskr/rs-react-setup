@@ -6,7 +6,7 @@ export interface CartItem {
   quantity: number;
 }
 
-interface Rating {
+export interface Rating {
   rate: number;
   count: number;
 }
