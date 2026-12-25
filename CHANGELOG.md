@@ -91,3 +91,25 @@
 - **Decision & justification:** `<output>` for loading, neutral `<div role="alert">` for error — "`output` has an implicit `role='status'` for polite updates, whereas errors require an explicit `role='alert'` on a container, because HTML has no native alert element." (Justification initially owed, provided by student the same day.)
 - **Concepts explained:** implicit ARIA roles; `no-redundant-roles`; action selectors are stable references, so selecting `addItem` doesn't re-render the card.
 - **TODO:** remaining lint warnings; commit UI work; next: Cart + CartSummary or Header badge.
+
+## 2026-12-25 — Cart + CartSummary plan
+
+- **Did:** Chose Cart + CartSummary as the next step (full cart loop) over the Header badge; planned UI details. No code yet.
+- **Options considered:** placement (temporary, until Feature 4 flyout/navigation); empty state; − button at 0 (enabled no-op vs disabled); accessible names for per-row buttons (`aria-label`); money display (raw floats vs `Intl.NumberFormat` currency, shared location).
+- **Decision & justification:**
+  - Cart + CartSummary first — completes the remove / change quantity / clear / total loop.
+  - Rendered before the product list in `App` for now.
+  - Empty state text: "Cart is empty".
+  - − button disabled at quantity 0.
+  - Per-row buttons get product-specific `aria-label`s (e.g. `add 1 ${title} to cart`).
+  - Shared `utils/formatPrice.ts` used across the app.
+- **Concepts explained:** floating-point sums (`0.1 + 0.2`); `Intl.NumberFormat` currency style; accessible names for repeated controls; `useShallow` import path.
+- **TODO:** implement; later move Cart into the Feature 4 flyout.
+
+## 2026-12-25 — Cart + CartSummary implemented
+
+- **Did:** Student wrote `utils/formatPrice.ts` (module-level `Intl.NumberFormat` USD, non-finite → 0), `Cart` (`useShallow(selectSortedList)`, +/−/Remove with product-specific `aria-label`s, − disabled at 0, "Cart is empty"), `CartSummary` (total + Clear cart), and switched `ProductCard` price to `formatPrice`. Verified the full cycle manually in the browser (add, +/−, 0, remove, clear, reload).
+- **Options considered:** where Feature 4's item count lives — `CartSummary`, Header badge, or both.
+- **Decision & justification:** Both — "badge gives the user the total items quantity number"; implemented as one `CartBadge` component that uses `selectCartItemsCount` once and is rendered in both the Header and `CartSummary`.
+- **Concepts explained:** visible label text included in `aria-label` (label-in-name); passing selector functions directly instead of pass-through arrows.
+- **TODO:** add count to `CartSummary` + Header badge; remove pass-through arrow in `CartSummary`; commit; take the "before" React Profiler baseline for the plain `Cart`.
