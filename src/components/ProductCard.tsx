@@ -1,5 +1,6 @@
 import type { Product } from '../types/types';
 import { selectCartItemQuantity, useCartStore } from '../store/store';
+import { formatPrice } from '../utils/formatPrice';
 
 interface ProductCardProps {
   product: Product;
@@ -27,7 +28,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
       <div>
         <div>
           <h4>Price</h4>
-          <p>{product.price}</p>
+          <p>{formatPrice(product.price)}</p>
         </div>
         <button type="button" onClick={() => addItem(product)}>
           Add to cart

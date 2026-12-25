@@ -29,5 +29,5 @@ export function isProduct(item: unknown): item is Product {
 }
 
 export function isProductArray(data: unknown): data is Product[] {
-  return Array.isArray(data) && data.every(isProduct);
+  return Array.isArray(data) && data.every(() => isProduct);
 }
