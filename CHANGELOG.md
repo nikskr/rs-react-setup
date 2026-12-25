@@ -113,3 +113,19 @@
 - **Decision & justification:** Both — "badge gives the user the total items quantity number"; implemented as one `CartBadge` component that uses `selectCartItemsCount` once and is rendered in both the Header and `CartSummary`.
 - **Concepts explained:** visible label text included in `aria-label` (label-in-name); passing selector functions directly instead of pass-through arrows.
 - **TODO:** add count to `CartSummary` + Header badge; remove pass-through arrow in `CartSummary`; commit; take the "before" React Profiler baseline for the plain `Cart`.
+
+## 2026-12-26 — Header + CartBadge
+
+- **Did:** Student added `Header` (`<header>` outside `<main>`) and `CartBadge` (selects `selectCartItemsCount`), rendered in both `Header` and `CartSummary`; removed the pass-through selector arrow in `CartSummary`.
+- **Options considered:** badge at 0 — show "0" vs hide.
+- **Decision & justification:** Hide at 0 — "user doesn't need a notification if the cart is empty."
+- **Concepts explained:** page landmarks; `return null` for intentional empty render; accessible name for a bare number; `aria-label` on a role-less `div` is unreliable; visually-hidden text pattern.
+- **TODO:** badge accessible name; brand vs page `<h1>` ("Mini-shop" duplicated); `pnpm format:fix`; commit; report the "before" profile.
+- **Follow-up (2026-12-26):** Badge got visually-hidden "Number of items in the cart" text (inline style; `clipPath` typo to fix, consider a reusable `.sr-only` class). Header brand renamed to "The best things"; `<h1>` "Mini-shop" stays in `main`. `return null` for the empty badge.
+
+## 2026-12-26 — Re-render baseline ("before" profile)
+
+- **Did:** Student profiled the plain `Cart` with React DevTools: 3 items in cart, clicked + on one item.
+- **Result:** Re-rendered — `Cart` (whole list, rows are inline `<li>` so all re-render with it), `CartBadge`, `CartSummary` (total changed), and the `ProductCard` of that product (its quantity changed). Other `ProductCard`s and `ProductList` did not re-render.
+- **Concepts explained:** each component re-renders only when its own selected value changes; inline rows inherit the parent's re-render; Flamegraph vs highlight view.
+- **TODO:** refactor to sorted ids + `CartRow` and profile again ("after").
