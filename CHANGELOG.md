@@ -146,3 +146,36 @@
 - **Decision & justification:** Keep the warning — "to avoid changing settings files."
 - **Concepts explained:** —
 - **TODO:** —
+
+## 2026-12-26 — Context vs store: rationale (draft)
+
+- **Did:** Worked through the Context-vs-store criteria using the before/after profile. No code yet.
+- **Options considered:** theme in Context vs store; cart in Context vs store. Criteria: change frequency, number of readers, selective subscription (Context has none — every consumer re-renders on any value change). Reading: `docs/context-api.md` → Understanding Context API; React "Passing data deeply with context", `useContext` → optimizing re-renders.
+- **Decision & justification (student's words):**
+  - Frequency — "theme usually changes once per session; cart state changes constantly because every click on Add/Remove changes it."
+  - Readers — "all components need theme to manage styles, but special components (Cart, CartSummary, CartBadge, ProductCard) need the cart."
+  - Cart in Context — "state changes will cause all context consumers to re-render."
+  - Theme re-rendering everything is fine — "all visible components need to be updated when the theme changes, so the entire screen switches colors simultaneously without visual tearing."
+- **Concepts explained:** consumers vs non-consuming children of a provider; with `data-theme` + CSS variables most components restyle without reading the theme in React.
+- **TODO:** refine point 2 (who actually reads the theme in React); Part 2 design decisions (value shape/memoisation, how applied, initial value/persistence, toggle placement, missing-provider behaviour); write the final rationale into README.md or CHANGELOG.md (Feature 6).
+
+## 2026-12-26 — Theme Context design
+
+- **Did:** Decided the ThemeContext design. No code yet.
+- **Options considered:** value — `theme` only vs `{ theme, toggleTheme }`, memoised or not; applying — `data-theme` on `<html>` + CSS variables vs classes passed down; initial value — fixed light / `prefers-color-scheme` / `localStorage`; toggle placement and accessible name; `useTheme()` outside provider — default vs throw. Reading: React `useContext` → optimizing re-renders.
+- **Decision & justification:**
+  - `{ theme, toggleTheme }` memoised with `useMemo` — "so consumer components don't re-render if the parent provider re-renders for unrelated reasons."
+  - `data-theme` on `<html>` (set in `useEffect`) + CSS variables — "so components don't even need to consume the context just to style themselves."
+  - Initial value from `prefers-color-scheme`, fallback `'light'`; no `localStorage` — "avoiding extra complexity."
+  - Toggle on the right side of the Header, dynamic `aria-label` ("Switch to dark mode" / "Switch to light mode").
+  - `useTheme()` throws outside the provider — "missing providers fail fast during development."
+- **Concepts explained:** memoised value needs a stable `toggleTheme`; lazy `useState` initialiser; first-paint flash before the effect runs.
+- **TODO:** implement `ThemeProvider`, `useTheme`, toggle, CSS variables.
+
+## 2026-12-27 — Theme Context implemented
+
+- **Did:** Student wrote `context/ThemeContext.tsx`: `ThemeProvider` with lazy `useState(getInitialTheme)` (`matchMedia` guarded, fallback `'light'`), `useEffect` setting `document.documentElement.dataset.theme`, `useMemo` value `{ theme, toggleTheme }` with functional `setTheme` and deps `[theme]`; `useTheme()` throws outside the provider. CSS variables in `styles.css` for `:root`, `[data-theme="dark"]`, plus a `@media (prefers-color-scheme: dark)` fallback for first paint. Toggle in `Header` with dynamic `aria-label`. Provider wraps the tree in `App`.
+- **Options considered:** — (implementation of the 2026-12-26 design)
+- **Decision & justification:** As logged on 2026-12-26. Provider placed in `App`.
+- **Concepts explained:** functional `setState` makes the memo depend only on `theme`; lazy initialiser runs once; `matchMedia` is absent in jsdom (the guard makes tests fall back to light); label-in-name (visible "Dark" inside "Switch to dark mode"); `color-scheme` for native controls.
+- **TODO:** button text colour in dark mode; `color-scheme`; formatting; commit; Feature 6 written rationale.
