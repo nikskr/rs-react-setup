@@ -155,3 +155,12 @@ headless, and configured with `--codegen none`.
 > It will **not write your E2E tests** — those are graded work. Playwright's test agents
 > (`npx playwright init-agents`: planner / generator / healer) are not allowed here, and the harness check
 > fails if their files appear.
+
+## Context-vs-store rationale
+
+- How often each value changes. **Theme** value usually is changed once per session. **Cart** values are changed constantly on user's action (click 'Add to cart'/'+'/'-'/'Remove' button).
+- Who reads each one. Almost nothing reads **Theme** in React, because I've used data-theme and CSS to manage styles. **Cart** values are read by Cart, CartRow, CartSummary, CartBadge, ProductCard.
+- Render. **Context** has no selective subscription, so every consumer re-renders. **Store** is used for partial rendering, so selective consumers re-render, if data they're subscribed to changed. So I refactored Cart with CartRow to improve re-render performance by store selector migration. Before profile has shown that entire Cart component was rerendered, after profile has shown that just modified CartRow component was rerendered.
+- Why theme is in Context and cart is in the store. **Theme (Context)** changes rarely and relies on a data-theme attribute paired with CSS variables. **Cart (Store)** updates frequently and is read by multiple different components. **Context** lack selective subscriptions and re-renders every consumer on any change.
+
+Therefore the theme goes in Context and the cart goes in the Zustand store.
