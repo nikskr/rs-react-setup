@@ -1,5 +1,4 @@
 import { selectCartItemsCount, useCartStore } from '../store/store';
-import '../styles.css';
 
 const CartBadge = () => {
   const itemsCount = useCartStore(selectCartItemsCount);

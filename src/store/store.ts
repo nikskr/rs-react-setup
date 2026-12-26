@@ -77,5 +77,7 @@ export const selectCartTotalPrice = (state: CartState) =>
   Object.values(state.items).reduce((total, i) => total + i.price * i.quantity, 0);
 export const selectCartItemQuantity = (id: number) => (state: CartState) =>
   state.items[id]?.quantity ?? 0;
-export const selectSortedList = (state: CartState) =>
-  Object.values(state.items).sort((a, b) => a.addedToCartAt - b.addedToCartAt);
+export const selectSortedIds = (state: CartState) =>
+  Object.values(state.items)
+    .sort((a, b) => a.addedToCartAt - b.addedToCartAt)
+    .map((item) => item.id);
