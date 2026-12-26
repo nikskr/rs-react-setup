@@ -6,3 +6,40 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+:root {
+  color-scheme: light;
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f127a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg-page: #0f172a;
+    --bg-surface: #1e293b;
+    --border: #4679c0;
+    --text: #94a3b8;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-page: #0f172a;
+  --bg-surface: #1e293b;
+  --border: #4679c0;
+  --text: #94a3b8;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text);
+}
+
+button {
+  background-color: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text);
+}
