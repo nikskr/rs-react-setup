@@ -179,3 +179,12 @@
 - **Decision & justification:** As logged on 2026-12-26. Provider placed in `App`.
 - **Concepts explained:** functional `setState` makes the memo depend only on `theme`; lazy initialiser runs once; `matchMedia` is absent in jsdom (the guard makes tests fall back to light); label-in-name (visible "Dark" inside "Switch to dark mode"); `color-scheme` for native controls.
 - **TODO:** button text colour in dark mode; `color-scheme`; formatting; commit; Feature 6 written rationale.
+- **Follow-up (2026-12-27):** Buttons use `color: var(--text)`; `color-scheme` set in light, dark and fallback blocks; removed SSR-only `typeof window` guard. Flagged drift between the two duplicated dark blocks (`--border`).
+
+## 2026-12-27 — Feature 6: Context-vs-store rationale written
+
+- **Did:** Student wrote the rationale as a `## Context-vs-store rationale` section in `README.md`, revised after review (corrected "theme isn't read in React" → "almost nothing reads it", added `Cart` as a reader, added before/after profile evidence, added an explicit conclusion).
+- **Options considered:** location — `README.md` vs `CHANGELOG.md`.
+- **Decision & justification:** `README.md`; content covers change frequency, readers, lack of selective subscription in Context vs store selectors, the measured before/after re-render result, and the conclusion (theme → Context, cart → Zustand store).
+- **Concepts explained:** stating claims a reviewer can verify in code; answering the task FAQ "why not put the cart in Context?".
+- **TODO:** optional — make the "cart in Context" consequence concrete (one + would re-render every cart reader incl. all `ProductCard`s); commit README.
