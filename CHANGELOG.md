@@ -129,3 +129,20 @@
 - **Result:** Re-rendered — `Cart` (whole list, rows are inline `<li>` so all re-render with it), `CartBadge`, `CartSummary` (total changed), and the `ProductCard` of that product (its quantity changed). Other `ProductCard`s and `ProductList` did not re-render.
 - **Concepts explained:** each component re-renders only when its own selected value changes; inline rows inherit the parent's re-render; Flamegraph vs highlight view.
 - **TODO:** refactor to sorted ids + `CartRow` and profile again ("after").
+
+## 2026-12-26 — Fine-grained cart: ids + `CartRow` ("after" profile)
+
+- **Did:** Added `selectSortedIds` (items sorted by `addedToCartAt`, mapped to ids); `Cart` subscribes to it with `useShallow` and renders `<CartRow key={id} id={id} />`; `CartRow` selects `s.items[id]` (O(1)) and returns `null` if the item was just removed. Removed the now-unused `selectSortedList`. Moved the global `styles.css` import to `main.tsx`; added reusable `.sr-only` class. Fixed along the way: indexing the sorted array by product id (wrong row / undefined), selecting the whole `items` Record (still re-rendered `Cart`, and didn't type-check as an array).
+- **Options considered:** — (implementing option A from 2026-12-23 "Cart re-render granularity" after measuring B)
+- **Decision & justification:** As logged — "to measure before/after."
+- **Result (React Profiler, 3 items, + on one):** Before — `Cart` + all rows, `CartBadge`, `CartSummary`, that `ProductCard`. After — only that one `CartRow`, both `CartBadge`s, `CartSummary`, that `ProductCard`; `Cart`, the other rows, other `ProductCard`s and `ProductList` did not re-render.
+- **Concepts explained:** `useShallow` on an array of primitive ids; `key` belongs on the element returned from `.map()`; composing selectors to avoid duplicated logic.
+- **TODO:** decide on `no-array-sort` warning; commit.
+
+## 2026-12-26 — `no-array-sort` lint warning
+
+- **Did:** Closed the open question on the sort in `selectSortedIds`.
+- **Options considered:** keep `.sort()` on the fresh `Object.values` array (safe, but leaves a lint warning) vs raise `lib`/`target` to ES2023 and use `toSorted()` (needs a tsconfig change and a browser-support check) vs copy + sort (flagged by `no-useless-spread`).
+- **Decision & justification:** Keep the warning — "to avoid changing settings files."
+- **Concepts explained:** —
+- **TODO:** —
