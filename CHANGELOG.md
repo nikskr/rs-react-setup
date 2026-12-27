@@ -188,3 +188,30 @@
 - **Decision & justification:** `README.md`; content covers change frequency, readers, lack of selective subscription in Context vs store selectors, the measured before/after re-render result, and the conclusion (theme → Context, cart → Zustand store).
 - **Concepts explained:** stating claims a reviewer can verify in code; answering the task FAQ "why not put the cart in Context?".
 - **TODO:** optional — make the "cart in Context" consequence concrete (one + would re-render every cart reader incl. all `ProductCard`s); commit README.
+
+## 2026-12-27 — Unit testing strategy
+
+- **Did:** Chose to do unit tests (Feature 8) before the router / Feature 4 navigation; planned the strategy. No tests yet.
+- **Options considered:** test levels (pure functions, store actions, fetching, components, theme); store isolation — `__mocks__/zustand.ts` auto-reset vs `setState` in `beforeEach`; `localStorage` and `data-theme` cleanup; `fetch` mocking — `vi.spyOn(globalThis, 'fetch')` / `vi.stubGlobal` / MSW; `matchMedia` stub per test vs global; fake timers for `addedToCartAt`; co-located vs `__tests__/`. Reading: Zustand Testing, Vitest Mocking, RTL query priority, coverage thresholds in `vite.config.ts`.
+- **Decision & justification:**
+  - Regression tests for quantity going negative and lookup of a product not in the cart.
+  - Store isolation via the `__mocks__/zustand.ts` reset pattern (consistent with the state-library choice: "resets store for tests with `__mocks__` without needing a wrapper").
+  - Clear `localStorage` before the store reset; reset `data-theme` globally.
+  - Mock `fetch` in unit tests — "the best feature for unit tests"; exact API (`spyOn` vs `stubGlobal`) still to pick.
+  - Stub `matchMedia` once in `vitest.setup.ts`; test both light and dark starting values.
+  - Fake timers for `addedToCartAt`.
+  - Tests co-located with the code; update `App.test.tsx` to intercept the network request.
+- **Concepts explained:** test isolation for module-level stores, persisted storage and DOM attributes; jsdom lacks `matchMedia`.
+- **TODO:** pick `spyOn` vs `stubGlobal`; how to override the global `matchMedia` stub per test for the dark case; fuller case list per layer to reach coverage; justification owed for co-location.
+- **Follow-up (2026-12-27):**
+  - `fetch`: `vi.stubGlobal('fetch', vi.fn())` — "MSW has a more expensive setup cost."
+  - `matchMedia`: a `vi.fn()` with a default light-mode implementation assigned in a global `beforeEach` in `vitest.setup.ts`, overridden per test before `render` for the dark case.
+  - `__mocks__/zustand.ts` at the project root (next to `node_modules`), `vi.mock('zustand')` in `vitest.setup.ts`; since resetting the store writes to `localStorage` again (via `persist`), `localStorage` is cleared after the store reset.
+
+## 2026-12-28 — Test setup + store tests
+
+- **Did:** Student added `__mocks__/zustand.ts` (auto-reset of every store + `localStorage.clear()` after the reset in `afterEach`), `vitest.setup.ts` (`vi.mock('zustand')`, `matchMedia` stub re-created in `beforeEach` with light default, `data-theme` cleanup, global `vi.useRealTimers()` in `afterEach`), added `__mocks__` to `tsconfig.json` `include`, and `src/store/store.test.ts` (9 tests total incl. App smoke): `addItem` new + repeat with fake time (keeps `addedToCartAt`), `removeItem`, `clearCart`, regressions (negative delta clamps to 0; missing id is a no-op checked by reference), selectors on a hand-built state. Removed the redundant manual store reset — tests still pass, proving the mock works. `store.ts` coverage 100%.
+- **Options considered:** include `__mocks__` in tsconfig vs leave it unchecked; where to restore real timers; one vs two `localStorage.clear()` calls.
+- **Decision & justification:** include `__mocks__` so the test helper is type-checked; real timers restored globally in `afterEach` so a failing assertion can't leak fake time; single `localStorage.clear()` after the store reset (per the earlier reasoning that the reset writes to storage).
+- **Concepts explained:** proving a mock is active by removing the fallback; `toBe` vs `toEqual` for no-op updates; v8 text reporter hides fully covered files (check HTML report).
+- **TODO:** coverage 59% stmts / 61% lines / 27% branches — below 80/80/50; `App.test.tsx` still hits the real API; `max-lines-per-function` on test `describe` blocks (split / accept / disable for tests); commit.
