@@ -215,3 +215,21 @@
 - **Decision & justification:** include `__mocks__` so the test helper is type-checked; real timers restored globally in `afterEach` so a failing assertion can't leak fake time; single `localStorage.clear()` after the store reset (per the earlier reasoning that the reset writes to storage).
 - **Concepts explained:** proving a mock is active by removing the fallback; `toBe` vs `toEqual` for no-op updates; v8 text reporter hides fully covered files (check HTML report).
 - **TODO:** coverage 59% stmts / 61% lines / 27% branches — below 80/80/50; `App.test.tsx` still hits the real API; `max-lines-per-function` on test `describe` blocks (split / accept / disable for tests); commit.
+
+## 2026-12-28 — Pure-function and hook tests
+
+- **Did:** `App.test.tsx` stubs `fetch` (`vi.stubGlobal`) and waits for the "Products" heading; `vi.unstubAllGlobals()` moved to the global `afterEach`. Added `guards/productGuards.test.ts` (`it.each` over every invalid field incl. nested `rating`, `null`, primitives, arrays), `utils/formatPrice.test.ts` (finite values incl. negative and thousands separator; `NaN`/`±Infinity` → `$0.00`), `hooks/useProducts.test.ts` (mocks `fetchProducts` with `vi.mock`; loading → success; `TypeError` / `Error` / non-Error messages; abort on unmount).
+- **Bug found by tests:** `isProductArray` used `data.every(() => isProduct)` (introduced while fixing `no-array-callback-reference`) — returned the function (truthy), so every array passed validation. Fixed to `data.every((item) => isProduct(item))`.
+- **Options considered:** —
+- **Decision & justification:** —
+- **Concepts explained:** a returned function reference is truthy; after `unmount`, `renderHook`'s `result.current` no longer updates, so a "state stays loading" assertion can't detect a missing abort guard; one `await Promise.resolve()` may not flush an async chain.
+- **TODO:** coverage 76% stmts / 76% branches / 69% funcs / 79% lines — components (`CartRow`, `ProductCard`, `CartSummary`) and `ThemeContext` still low; formatting; commit.
+
+## 2026-12-28 — Component tests; coverage thresholds met
+
+- **Did:** Abort-on-unmount test renamed to what it proves (signal aborted). Added a StrictMode test for the abort guard in `useProducts` (first fetch rejects with `AbortError` when its signal aborts, second resolves). Added `ProductCard.test.tsx` (details rendered by role/text, "Add to cart" increments "In cart: N") and `CartSummary.test.tsx` (`$0.00` empty, total of seeded store, Clear cart empties store). 43 tests passing.
+- **Coverage:** 84.3% statements / 78.0% branches / 80% functions / 86.8% lines — all thresholds met.
+- **Options considered:** StrictMode via `wrapper` vs RTL `reactStrictMode: true` (an AI probe showed an arrow-function `<StrictMode>` wrapper ran the effect once, `reactStrictMode` twice; the student's `wrapper: StrictMode` version does reach the abort branch — `useProducts.ts` 100% covered).
+- **Decision & justification:** —
+- **Concepts explained:** a test must be able to fail (mutation check: remove the guard and re-run); microtask ordering of an abort rejection vs a resolved second fetch.
+- **TODO:** verify the StrictMode test fails without the abort guard; `CartRow` and `ThemeContext` tests; formatting; commit (guard bug fix + 5 test files uncommitted).
