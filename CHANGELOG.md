@@ -233,3 +233,12 @@
 - **Decision & justification:** —
 - **Concepts explained:** a test must be able to fail (mutation check: remove the guard and re-run); microtask ordering of an abort rejection vs a resolved second fetch.
 - **TODO:** verify the StrictMode test fails without the abort guard; `CartRow` and `ThemeContext` tests; formatting; commit (guard bug fix + 5 test files uncommitted).
+- **Follow-up (2026-12-28):** Committed the guard fix separately (`fix: fix isProductArray return statement`) and the tests.
+
+## 2026-12-28 — ThemeContext tests
+
+- **Did:** `context/ThemeContext.test.tsx` with a small test consumer: light by default, dark when `matchMedia` is overridden to `matches: true` before render, light fallback when `matchMedia` is unavailable (`vi.stubGlobal`), toggle flips text and `<html data-theme>` both ways, `useTheme` outside the provider throws (React's error log silenced with a `console.error` spy). `ThemeContext.tsx` 100% covered. Totals: 87.3% statements / 86.4% branches / 83.6% functions / 89.3% lines, 48 tests.
+- **Options considered:** test consumer vs the real `Header`.
+- **Decision & justification:** test consumer — isolates the context from UI.
+- **Concepts explained:** restoring spies even when an assertion fails; reusing the setup's `matchMedia` factory.
+- **TODO:** formatting; commit; optional `CartRow` tests and Header toggle label test.
