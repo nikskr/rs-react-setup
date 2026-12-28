@@ -7,7 +7,7 @@ const CartSummary = () => {
   const totalPrice = useCartStore(selectCartTotalPrice);
 
   return (
-    <section aria-label="Cart summary">
+    <section className="cart-summary" aria-label="Cart summary">
       <CartBadge />
       <p>Total: {formatPrice(totalPrice)}</p>
       <button type="button" onClick={() => clearCart()}>

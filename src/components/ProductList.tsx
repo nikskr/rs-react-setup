@@ -15,7 +15,7 @@ const ProductList = () => {
   return (
     <div>
       <h2>Products</h2>
-      <ul>
+      <ul className="product-list">
         {state.products.map((product) => (
           <li key={product.id}>
             <ProductCard product={product} />

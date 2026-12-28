@@ -9,7 +9,7 @@ const Cart = () => {
     <div>
       {sortedIds.length > 0 ? (
         <div>
-          <ul>
+          <ul className="cart-list">
             {sortedIds.map((id) => (
               <CartRow key={id} id={id} />
             ))}

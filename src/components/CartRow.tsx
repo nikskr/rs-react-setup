@@ -13,11 +13,11 @@ const CartRow = ({ id }: CartRowProps) => {
   if (!item) return null;
 
   return (
-    <li>
-      <div>
-        <p>
-          {item.title} - {formatPrice(item.price)} x {item.quantity}
-        </p>
+    <li className="cart-row">
+      <p>
+        {item.title} - {formatPrice(item.price)} x {item.quantity}
+      </p>
+      <div className="cart-controllers">
         <button
           type="button"
           aria-label={`Add one ${item.title} to cart`}

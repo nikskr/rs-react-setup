@@ -7,7 +7,7 @@ const CartBadge = () => {
   }
 
   return (
-    <div>
+    <div className="cart-badge">
       <span className="sr-only">Items in cart: </span>
       {itemsCount}
     </div>
