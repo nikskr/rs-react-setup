@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "Fjallraven Backpack",
+    "price": 100.0,
+    "description": "Durable everyday pack with padded laptop sleeve.",
+    "category": "men's clothing",
+    "image": "https://fakestoreapi.com",
+    "rating": {
+      "rate": 4.5,
+      "count": 120
+    }
+  },
+  {
+    "id": 2,
+    "title": "Mens Casual T-Shirt",
+    "price": 25.0,
+    "description": "Slim-fitting style, contrast raglan long sleeve.",
+    "category": "men's clothing",
+    "image": "https://fakestoreapi.com",
+    "rating": {
+      "rate": 4.1,
+      "count": 259
+    }
+  },
+  {
+    "id": 3,
+    "title": "Solid Gold Petite Micropave",
+    "price": 168.0,
+    "description": "Satisfaction guaranteed. Return or exchange any order within 30 days.",
+    "category": "jewelery",
+    "image": "https://fakestoreapi.com",
+    "rating": {
+      "rate": 3.9,
+      "count": 70
+    }
+  }
+]
