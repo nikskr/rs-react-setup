@@ -242,3 +242,35 @@
 - **Decision & justification:** test consumer — isolates the context from UI.
 - **Concepts explained:** restoring spies even when an assertion fails; reusing the setup's `matchMedia` factory.
 - **TODO:** formatting; commit; optional `CartRow` tests and Header toggle label test.
+- **Follow-up (2026-12-28):** `vi.restoreAllMocks()` added to the global `afterEach`; `createMatchMediaMock` moved to `src/test/mocks.ts` (imported by setup and tests); `src/test/**` excluded from coverage.
+
+## 2026-12-28 — Router choice
+
+- **Did:** Chose a router to finish Feature 4 ("persists across navigation"). No code yet.
+- **Options considered:** React Router, TanStack Router, no router (single page + flyout / state-based views). Criteria: what "persists across navigation" requires, setup cost vs prior Routing-task knowledge, fit with the chosen stack (Zustand → TanStack Query in Task 4), E2E navigation journey, host fallback for client-side routes. Reading: `docs/router.md`.
+- **Decision & justification:** TanStack Router — "it has built-in type safety and I'll want to use TanStack Query in the next task."
+- **Concepts explained:** —
+- **TODO:** route structure; file-based vs code-based routes; where the persistent cart summary lives (root layout); history type vs host fallback.
+
+## 2026-12-28 — Routing plan
+
+- **Did:** Planned routes. No code yet.
+- **Options considered:** route set; file-based (Vite plugin + generated route tree) vs code-based routes; cart summary in a page vs the root layout; browser vs hash history given the host. Reading: TanStack Router Quick Start, routing concepts, `docs/router.md`.
+- **Decision & justification:**
+  - Routes `/` (products) and `/cart`.
+  - Code-based routes — "plain TypeScript without needing to explain naming conventions."
+  - Cart summary stays inside `Cart` on `/cart`. Student's understanding: an unmounted route component's state is destroyed; the root layout stays mounted and keeps its local UI state.
+  - Deploy target: GitHub Pages (no SPA fallback).
+  - Component tests only need a router if the component uses TanStack Router hooks/components.
+- **Concepts explained:** —
+- **TODO:** confirm the summary placement satisfies Feature 4 ("summary … persists across navigation"); pick browser vs hash history (or a 404 workaround) for GitHub Pages; GitHub Pages base path.
+- **Follow-up (2026-12-28):** Revised — `CartSummary` moves into the Header (root layout) "to meet the task requirements," so count + total stay visible on every route. Open: overlap with the existing Header `CartBadge`, whether "Clear cart" belongs in the header.
+- **Follow-up (2026-12-28):** `CartSummary` (incl. Clear cart) lives only in the Header and is removed from `Cart` — "it is needed across navigation." Hash history (`createHashHistory`) — "no need to create additional pages or choose another host" (avoids the GitHub Pages 404 problem). Open: duplicate `CartBadge` in the Header; Vite `base` for the `/<repo>/` path at deploy time.
+
+## 2026-12-28 — TanStack Router implemented (Feature 4)
+
+- **Did:** Installed `@tanstack/react-router`; `src/router.tsx` with a code-based tree (root layout: `Header` + `<main>` with `<h1>Mini-shop</h1>` + `<Outlet />`; `/` → `ProductList`; `/cart` → `Cart`), `createHashHistory()`, `Register` module declaration for typed links. `App` renders `ThemeProvider` → `RouterProvider`. Header has `<Link>` nav (Products, Cart) and `CartSummary` (count + total + Clear cart); Header's own `CartBadge` removed to avoid the duplicate; `CartSummary` removed from `Cart`. Student verified in the browser: add on `/` → navigate to `/cart` → summary stays in the header → reload on `/#/cart` → cart restored → back button works.
+- **Options considered:** `<h1>` in the root layout vs per-route headings.
+- **Decision & justification:** `<h1>` in the root layout — choice made, no reason given.
+- **Concepts explained:** `<Link>` vs `<a>` (client-side navigation without a full reload); a module-level router + hash history share state across tests (same issue as the store before the mock).
+- **TODO:** formatting; commit; fresh router / clean hash per test before writing App-level navigation tests.
