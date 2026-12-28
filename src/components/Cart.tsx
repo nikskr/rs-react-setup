@@ -1,6 +1,5 @@
 import { selectSortedIds, useCartStore } from '../store/store';
 import CartRow from './CartRow';
-import CartSummary from './CartSummary';
 import { useShallow } from 'zustand/shallow';
 
 const Cart = () => {
@@ -15,7 +14,6 @@ const Cart = () => {
               <CartRow key={id} id={id} />
             ))}
           </ul>
-          <CartSummary />
         </div>
       ) : (
         <div>Cart is empty</div>

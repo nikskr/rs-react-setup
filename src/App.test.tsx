@@ -15,6 +15,6 @@ describe('App', () => {
 
     expect(await screen.findByRole('heading', { name: /products/iu })).toBeInTheDocument();
 
-    expect(await screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /mini-shop/iu })).toBeInTheDocument();
   });
 });

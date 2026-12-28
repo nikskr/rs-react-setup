@@ -5,6 +5,7 @@ import CartBadge from './CartBadge';
 const CartSummary = () => {
   const clearCart = useCartStore((s) => s.clearCart);
   const totalPrice = useCartStore(selectCartTotalPrice);
+
   return (
     <div>
       <CartBadge />
