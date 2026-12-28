@@ -8,7 +8,7 @@ const CartBadge = () => {
 
   return (
     <div>
-      <span className="sr-only">Number of items in the cart -</span>
+      <span className="sr-only">Items in cart: </span>
       {itemsCount}
     </div>
   );

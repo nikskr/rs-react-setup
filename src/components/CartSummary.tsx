@@ -7,13 +7,13 @@ const CartSummary = () => {
   const totalPrice = useCartStore(selectCartTotalPrice);
 
   return (
-    <div>
+    <section aria-label="Cart summary">
       <CartBadge />
       <p>Total: {formatPrice(totalPrice)}</p>
       <button type="button" onClick={() => clearCart()}>
         Clear cart
       </button>
-    </div>
+    </section>
   );
 };
 
