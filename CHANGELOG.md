@@ -274,3 +274,26 @@
 - **Decision & justification:** `<h1>` in the root layout — choice made, no reason given.
 - **Concepts explained:** `<Link>` vs `<a>` (client-side navigation without a full reload); a module-level router + hash history share state across tests (same issue as the store before the mock).
 - **TODO:** formatting; commit; fresh router / clean hash per test before writing App-level navigation tests.
+
+## 2026-12-28 — E2E plan (Playwright)
+
+- **Did:** Planned Feature 9 specs. No specs yet.
+- **Options considered:** journeys; network — `page.route()` stub vs real FakeStore API (criteria: CI reliability, what the spec proves); isolation (fresh context, URL hash); structure — inline locators vs page-object helper, spec per journey vs per page; locators by role/accessible name; running against `pnpm build && pnpm preview` (already in `playwright.config.ts`). Reading: Playwright writing tests, locators, mock APIs, page object models.
+- **Decision & justification:**
+  - Journeys (one spec each): `addToCart` (add on `/` → CartSummary changes); `changeQuantity` (add → `/cart` → + increases, − decreases); `cartNavigation` (add → `/cart` → back to `/` → `/cart` → summary unchanged); `cartReload` (add → `/cart` → `page.reload()` → URL still `#/cart`, summary + list unchanged); `themeToggle` (initial theme → toggle → reload).
+  - Network stubbed with `page.route()` in `beforeEach` — "makes tests deterministic and offline-safe."
+  - Isolation: Playwright's fresh `BrowserContext` starts with empty `localStorage`; URL checks use a regex for `#/cart`.
+  - Small page-object helper in `e2e/fixtures`.
+  - `CartSummary` given a better accessible name for locators.
+- **Concepts explained:** theme is not persisted by design (2026-12-26), so "saved after reload" contradicts the logged decision; deterministic initial theme via `colorScheme` emulation.
+- **TODO:** resolve the theme-after-reload expectation; stub fixture data; reason for stubbing; replace `e2e/example.spec.ts`.
+
+## 2026-12-28 — E2E specs implemented (Feature 9)
+
+- **Did:** `e2e/fixtures/products.json` (3 products passing `isProductArray`), `e2e/fixtures/ShopPage.ts` page object (`stubProducts()` via `page.route('**/products')`, nav links with `exact: true`, `cartSummary` region, `productCard`, `cartRow`, `decrementButton`, add / increase / decrease helpers). Five specs, one per journey: `add-to-cart`, `change-quantity` (row stays at 0 with − disabled, per design), `cart-navigation`, `cart-reload`, `theme-toggle` (`colorScheme: 'light'`, toggle → dark, reload → light). Removed the starter `example.spec.ts`. All 5 pass against `pnpm build && pnpm preview`.
+- **Bugs found by E2E:** (1) the badge's hidden text rendered as "…cart -1" (no space), which a screen reader may read as "minus one" — reworded to "Items in cart: N"; (2) a broader route glob (`https://fakestoreapi.com**`) silently stopped matching, letting real API data through — reverted to `**/products`.
+- **Options considered:** `CartSummary` as a labelled `<section>` region; stub in a shared page-object method vs copied `beforeEach`.
+- **Decision & justification:** stub moved into `ShopPage.stubProducts()` to avoid five copies.
+- **Concepts explained:** assertions that can't fail (`'0'`/`'1'` matched inside prices; fixed with "Items in cart: N" and "x N"); reading Playwright `error-context.md` snapshots; deterministic colour scheme via `colorScheme`.
+- **TODO:** formatting; commit; optional — assert URL after `goToProducts`, check the toggle's accessible name in `theme-toggle`.
+- **Follow-up (2026-12-28):** Theme persistence confirmed out of scope (not required by TASK.md; keeps the 2026-12-26 design). `themeToggle` spec checks that the toggle flips the theme; after reload the theme returns to the system preference.
