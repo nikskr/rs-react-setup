@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+  }
+
+  body {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+}
+
+:root {
+  --bg-surface: var(--color-sky-400);
+  --bg-surface-inverse: var(--color-white);
+  --text-primary: var(--color-white);
+  --text-hover: var(--color-sky-600);
+  --border-primary: var(--color-white);
+  --text-hover: var(--color-sky-600);
+  --spacing: 5px;
+}
