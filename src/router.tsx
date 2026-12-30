@@ -21,17 +21,26 @@ import { parseCharacterId } from './utils/parseCharacterId';
 
 const rootRoute = createRootRoute({
   component: () => (
-    <>
-      <header>
+    <div className="bg-(--bg-surface) max-w-[1200px] mx-auto px-[30px]">
+      <header className="flex flex-col gap-y-4 p-4">
         <nav>
-          <ul>
+          <ul className="flex gap-x-4 justify-center">
             <li>
-              <Link to="/" search={{ page: 1 }}>
+              <Link
+                className="inline-flex items-center justify-center px-2 py-1 border rounded-lg border-solid hover:text-(--text-hover) hover:border-(--border-hover)"
+                to="/"
+                search={{ page: 1 }}
+              >
                 Home
               </Link>
             </li>
             <li>
-              <Link to="/about">About</Link>
+              <Link
+                className="inline-flex items-center justify-center px-2 py-1 border rounded-lg border-solid hover:text-(--text-hover) hover:border-(--border-hover)"
+                to="/about"
+              >
+                About
+              </Link>
             </li>
           </ul>
         </nav>
@@ -40,7 +49,7 @@ const rootRoute = createRootRoute({
       <main>
         <Outlet />
       </main>
-    </>
+    </div>
   ),
   notFoundComponent: () => <NotFound />,
 });

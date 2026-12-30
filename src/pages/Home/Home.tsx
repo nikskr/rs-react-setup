@@ -1,6 +1,5 @@
 import { getRouteApi, Link, Outlet } from '@tanstack/react-router';
 import Pagination from '../../components/Pagination/Pagination';
-import classes from './Home.module.css';
 
 const routeApi = getRouteApi('/_home');
 
@@ -10,17 +9,22 @@ const Home = () => {
   const characters = data.results;
 
   return (
-    <div className={classes.container}>
-      <div className={classes.list}>
+    <div className="flex justify-between">
+      <div>
         {characters.length === 0 ? (
-          <h1>No characters found</h1>
+          <h1 className="text-4xl">No characters found</h1>
         ) : (
           <>
-            <h1>Character catalog</h1>
+            <h1 className="text-4xl mb-5">Character catalog</h1>
             <ul aria-label="Characters">
               {characters.map((character) => (
                 <li key={character.id}>
-                  <Link to="/$id" params={{ id: character.id }} search={{ search, page }}>
+                  <Link
+                    className="hover:text-(--text-hover)"
+                    to="/$id"
+                    params={{ id: character.id }}
+                    search={{ search, page }}
+                  >
                     {character.name}
                   </Link>
                 </li>
@@ -30,7 +34,7 @@ const Home = () => {
           </>
         )}
       </div>
-      <div className={classes.detail}>
+      <div className="flex items-start justify-between gap-4">
         <Outlet />
       </div>
     </div>

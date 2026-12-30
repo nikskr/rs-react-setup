@@ -3,9 +3,5 @@ import { router } from './router';
 import './styles.css';
 
 export function App() {
-  return (
-    <div className="container">
-      <RouterProvider router={router} />
-    </div>
-  );
+  return <RouterProvider router={router} />;
 }

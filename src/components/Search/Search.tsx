@@ -25,20 +25,39 @@ const Search = () => {
   }
   return (
     <search>
-      <form onSubmit={handleSearchSubmit}>
-        <label htmlFor="search">Search characters</label>
-        <input
-          key={search ?? ''}
-          type="search"
-          id="search"
-          name="query"
-          placeholder="Enter character name..."
-          defaultValue={search ?? ''}
-        />
-        <button type="submit">Search</button>
-        <button type="button" onClick={handleReset}>
-          Reset
-        </button>
+      <form
+        className="flex flex-wrap gap-x-4 justify-center items-center"
+        onSubmit={handleSearchSubmit}
+      >
+        <div>
+          <label htmlFor="search" className="mr-2">
+            Search characters
+          </label>
+          <input
+            className="bg-(--bg-surface-inverse) placeholder:text-gray-500 px-2 py-1 text-sky-700 border border-sky-700 rounded-lg"
+            key={search ?? ''}
+            type="search"
+            id="search"
+            name="query"
+            placeholder="Enter character name..."
+            defaultValue={search ?? ''}
+          />
+        </div>
+        <div className="flex gap-4">
+          <button
+            className="py-1 px-2 hover:cursor-pointer hover:border-(--border-hover) hover:text-(--text-hover) border border-(--border-primary) rounded-lg"
+            type="submit"
+          >
+            Search
+          </button>
+          <button
+            className="py-1 px-2 hover:cursor-pointer hover:border-(--border-hover) hover:text-(--text-hover) border border-(--border-primary) rounded-lg"
+            type="button"
+            onClick={handleReset}
+          >
+            Reset
+          </button>
+        </div>
       </form>
     </search>
   );
