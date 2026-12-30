@@ -22,9 +22,11 @@
     "preinstall": "npx only-allow pnpm"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.171.0",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
