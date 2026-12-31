@@ -32,7 +32,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
             <h4>Price</h4>
             <p>{formatPrice(product.price)}</p>
           </div>
-          <button type="button" onClick={() => addItem(product)}>
+          <button type="button" onClick={() => addItem(product.id)}>
             Add to cart
           </button>
         </div>

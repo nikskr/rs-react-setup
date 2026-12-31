@@ -1,22 +1,14 @@
-import { useProducts, type ProductsState } from '../hooks/useProducts';
+import { useCartStore, type CartState } from '../store/store';
+import type { Product } from '../types/types';
 import ProductCard from './ProductCard';
 
 const ProductList = () => {
-  const state: ProductsState = useProducts();
-
-  if (state.status === 'error') {
-    return <div role="alert">{state.message}</div>;
-  }
-
-  if (state.status === 'loading') {
-    return <output>Loading...</output>;
-  }
-
+  const products: Product[] = useCartStore((cartState: CartState) => cartState.products);
   return (
     <div>
       <h2>Products</h2>
       <ul className="product-list">
-        {state.products.map((product) => (
+        {products.map((product) => (
           <li key={product.id}>
             <ProductCard product={product} />
           </li>

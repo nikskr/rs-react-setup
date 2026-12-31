@@ -2,82 +2,89 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CartItem, Product } from '../types/types';
 
-interface CartState {
-  items: Record<number, CartItem>;
-  addItem: (item: Product) => void;
+export interface CartState {
+  products: Product[];
+  items: CartItem[];
+  setProducts: (products: Product[]) => void;
+  addItem: (id: number) => void;
   removeItem: (id: number) => void;
   updateQuantity: (id: number, delta: number) => void;
   clearCart: () => void;
 }
 
+interface PersistedCartState {
+  items: CartItem[];
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
-      items: {},
-      addItem: (item) => {
-        set((state) => {
-          const existingItem = state.items[item.id];
+      products: [],
+      items: [],
 
-          if (existingItem)
+      setProducts: (products: Product[]) => set({ products }),
+
+      addItem: (id: number) => {
+        set((state: CartState) => {
+          const existingItem = state.items.find((item) => item.id === id);
+
+          if (existingItem) {
             return {
-              items: {
-                ...state.items,
-                [item.id]: { ...existingItem, quantity: existingItem.quantity + 1 },
-              },
+              items: state.items.map((item) => {
+                return item.id === id ? { ...item, quantity: item.quantity + 1 } : item;
+              }),
             };
+          }
 
           const newItem: CartItem = {
-            id: item.id,
-            title: item.title,
-            price: item.price,
-            addedToCartAt: Date.now(),
+            id: id,
             quantity: 1,
           };
 
           return {
-            items: {
-              ...state.items,
-              [item.id]: newItem,
-            },
+            items: [...state.items, newItem],
           };
         });
       },
-      removeItem: (id) => {
-        set((state) => {
-          const { [id]: _, ...rest } = state.items;
-          return { items: rest };
+      removeItem: (id: number) => {
+        set((state: CartState) => {
+          return { items: state.items.filter((item) => item.id !== id) };
         });
       },
 
-      updateQuantity: (id, delta) =>
-        set((state) => {
-          const existingItem = state.items[id];
+      updateQuantity: (id: number, delta: number) =>
+        set((state: CartState) => {
+          const existingItem = state.items.find((item) => item.id === id);
           if (!existingItem) return state;
 
           const resultCount = existingItem.quantity + delta;
 
-          const newQuantity = Math.max(resultCount, 0);
-
-          return { items: { ...state.items, [id]: { ...existingItem, quantity: newQuantity } } };
+          return resultCount > 0
+            ? {
+                items: state.items.map((item) =>
+                  item.id === id ? { ...item, quantity: resultCount } : item,
+                ),
+              }
+            : { items: state.items.filter((item) => item.id !== id) };
         }),
       clearCart: () => {
-        set({ items: {} });
+        set({ items: [] });
       },
     }),
     {
-      name: 'products-cart',
-      partialize: (state) => ({ items: state.items }),
+      name: 'mini-shop-cart',
+      partialize: (state: CartState): PersistedCartState => ({ items: state.items }),
     },
   ),
 );
 
 export const selectCartItemsCount = (state: CartState) =>
-  Object.values(state.items).reduce((sum, i) => sum + i.quantity, 0);
-export const selectCartTotalPrice = (state: CartState) =>
-  Object.values(state.items).reduce((total, i) => total + i.price * i.quantity, 0);
+  state.items.reduce((sum, i) => sum + i.quantity, 0);
+export const selectCartTotalPrice = (state: CartState) => {
+  return state.items.reduce((total, item) => {
+    const product = state.products.find(({ id }) => id === item.id);
+    return total + (product ? product.price * item.quantity : 0);
+  }, 0);
+};
 export const selectCartItemQuantity = (id: number) => (state: CartState) =>
-  state.items[id]?.quantity ?? 0;
-export const selectSortedIds = (state: CartState) =>
-  Object.values(state.items)
-    .sort((a, b) => a.addedToCartAt - b.addedToCartAt)
-    .map((item) => item.id);
+  state.items.find((item) => item.id === id)?.quantity;

@@ -6,37 +6,38 @@ type CartRowProps = {
 };
 
 const CartRow = ({ id }: CartRowProps) => {
-  const item = useCartStore((s) => s.items[id]);
+  const productItem = useCartStore((s) => s.products.find((product) => product.id === id));
+  const cartItem = useCartStore((s) => s.items.find((item) => item.id === id));
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  if (!item) return null;
+  if (!productItem || !cartItem) return null;
 
   return (
     <li className="cart-row">
       <p>
-        {item.title} - {formatPrice(item.price)} x {item.quantity}
+        {productItem.title} - {formatPrice(productItem.price)} x {cartItem.quantity}
       </p>
       <div className="cart-controllers">
         <button
           type="button"
-          aria-label={`Add one ${item.title} to cart`}
-          onClick={() => updateQuantity(item.id, 1)}
+          aria-label={`Add one ${productItem.title} to cart`}
+          onClick={() => updateQuantity(cartItem.id, 1)}
         >
           +
         </button>
         <button
           type="button"
-          aria-label={`Remove one ${item.title} from cart`}
-          disabled={!item.quantity}
-          onClick={() => updateQuantity(item.id, -1)}
+          aria-label={`Remove one ${productItem.title} from cart`}
+          disabled={!cartItem.quantity}
+          onClick={() => updateQuantity(cartItem.id, -1)}
         >
           -
         </button>
         <button
           type="button"
-          aria-label={`Remove ${item.title} from cart entirely`}
-          onClick={() => removeItem(item.id)}
+          aria-label={`Remove ${productItem.title} from cart entirely`}
+          onClick={() => removeItem(cartItem.id)}
         >
           Remove
         </button>

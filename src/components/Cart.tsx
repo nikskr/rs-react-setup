@@ -1,16 +1,15 @@
-import { selectSortedIds, useCartStore } from '../store/store';
+import { useCartStore } from '../store/store';
 import CartRow from './CartRow';
-import { useShallow } from 'zustand/shallow';
 
 const Cart = () => {
-  const sortedIds = useCartStore(useShallow(selectSortedIds));
+  const cartItems = useCartStore((state) => state.items);
 
   return (
     <div>
-      {sortedIds.length > 0 ? (
+      {cartItems.length > 0 ? (
         <div>
           <ul className="cart-list">
-            {sortedIds.map((id) => (
+            {cartItems.map(({ id }) => (
               <CartRow key={id} id={id} />
             ))}
           </ul>

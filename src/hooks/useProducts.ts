@@ -1,23 +1,29 @@
 import { useEffect, useState } from 'react';
-import type { Product } from '../types/types';
 import { fetchProducts } from '../api/fetchProducts';
+import { useCartStore, type CartState } from '../store/store';
 
 export type ProductsState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'success'; products: Product[] };
+  | { status: 'success' };
 
 export function useProducts() {
-  const [state, setState] = useState<ProductsState>({ status: 'loading' });
+  const products = useCartStore((cartState: CartState) => cartState.products);
+  const [state, setState] = useState<ProductsState>(() =>
+    products.length > 0 ? { status: 'success' } : { status: 'loading' },
+  );
+  const setProducts = useCartStore((cartState: CartState) => cartState.setProducts);
 
   useEffect(() => {
+    if (products.length > 0) return;
     const controller = new AbortController();
 
     async function formProductsData() {
       try {
-        const products = await fetchProducts(controller.signal);
+        const fetchedProducts = await fetchProducts(controller.signal);
 
-        setState({ status: 'success', products });
+        setProducts(fetchedProducts);
+        setState({ status: 'success' });
       } catch (error) {
         if (controller.signal.aborted) {
           return;
@@ -38,7 +44,7 @@ export function useProducts() {
     formProductsData();
 
     return () => controller.abort();
-  }, []);
+  }, [setProducts, products.length]);
 
   return state;
 }

@@ -3,22 +3,13 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  Outlet,
 } from '@tanstack/react-router';
-import Header from './components/Header';
 import ProductList from './components/ProductList';
 import Cart from './components/Cart';
+import RootLayout from './layouts/RootLayout';
 
 const rootRoute = createRootRoute({
-  component: () => (
-    <div className="app-layout">
-      <Header />
-      <main>
-        <h1>Mini-shop</h1>
-        <Outlet />
-      </main>
-    </div>
-  ),
+  component: RootLayout,
 });
 
 const indexRoute = createRoute({
