@@ -23,7 +23,6 @@ li {
   --text: #0f127a;
   --bg-page-inverse: #0f172a;
   --text-inverse: #94a3b8;
-  --text-light: #a7a9fa;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -142,6 +141,6 @@ header {
   font-size: 1.5em;
   padding: 10px;
   background-color: var(--bg-page-inverse);
-  color: var(--text-light);
+  color: var(--text-inverse);
   border-radius: 50%;
 }
