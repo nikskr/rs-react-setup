@@ -73,6 +73,7 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .product-list {
@@ -94,7 +95,7 @@ header {
 }
 
 .product-img {
-  max-width: 100%;
+  max-width: 150;
   max-height: 150px;
   object-fit: contain;
 }
@@ -111,6 +112,7 @@ header {
   display: flex;
   align-items: center;
   gap: 20px;
+  flex-wrap: wrap;
 }
 
 .cart-controllers {
