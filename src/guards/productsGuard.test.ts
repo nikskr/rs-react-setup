@@ -1,18 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isProduct, isProductArray } from './productsGuard';
-
-const validProduct = {
-  id: 1,
-  title: 'Fjallraven Backpack',
-  price: 109.95,
-  description: 'Everyday pack',
-  category: "men's clothing",
-  image: 'https://fakestoreapi.com',
-  rating: {
-    rate: 3.9,
-    count: 120,
-  },
-};
+import { validProduct } from '../test/mocks';
 
 describe('isProduct', () => {
   it('returns true for a valid product', () => {

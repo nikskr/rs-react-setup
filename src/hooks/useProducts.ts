@@ -10,12 +10,12 @@ export type ProductsState =
 export function useProducts() {
   const products = useCartStore((cartState: CartState) => cartState.products);
   const [state, setState] = useState<ProductsState>(() =>
-    products.length > 0 ? { status: 'success' } : { status: 'loading' },
+    (products?.length ?? 0) > 0 ? { status: 'success' } : { status: 'loading' },
   );
   const setProducts = useCartStore((cartState: CartState) => cartState.setProducts);
 
   useEffect(() => {
-    if (products.length > 0) return;
+    if ((products?.length ?? 0) > 0) return;
     const controller = new AbortController();
 
     async function formProductsData() {
@@ -44,7 +44,7 @@ export function useProducts() {
     formProductsData();
 
     return () => controller.abort();
-  }, [setProducts, products.length]);
+  }, [setProducts, products?.length]);
 
   return state;
 }

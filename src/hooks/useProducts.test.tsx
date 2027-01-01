@@ -1,25 +1,14 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchProducts } from '../api/fetchProducts';
-import type { Product } from '../types/types';
 import { useProducts } from './useProducts';
 import { StrictMode } from 'react';
+import { mockProducts } from '../test/mocks';
+import { useCartStore } from '../store/store';
 
 vi.mock('../api/fetchProducts', () => ({
   fetchProducts: vi.fn(),
 }));
-
-const mockProducts: Product[] = [
-  {
-    id: 1,
-    title: 'Fjallraven Backpack',
-    price: 109.95,
-    description: 'Everyday pack',
-    category: "men's clothing",
-    image: 'https://fakestoreapi.com',
-    rating: { rate: 3.9, count: 120 },
-  },
-];
 
 describe('useProducts', () => {
   beforeEach(() => {
@@ -36,7 +25,6 @@ describe('useProducts', () => {
     await waitFor(() => {
       expect(result.current).toEqual({
         status: 'success',
-        products: mockProducts,
       });
     });
   });
@@ -99,8 +87,8 @@ describe('useProducts', () => {
     await waitFor(() => {
       expect(result.current).toEqual({
         status: 'success',
-        products: mockProducts,
       });
+      expect(useCartStore.getState().products).toEqual(mockProducts);
     });
   });
 });

@@ -3,19 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Product } from '../types/types';
 import ProductCard from './ProductCard';
+import { validProduct } from '../test/mocks';
 
-const mockProduct: Product = {
-  id: 1,
-  title: 'Fjallraven Backpack',
-  price: 109.95,
-  description: 'Everyday pack',
-  category: "men's clothing",
-  image: 'https://fakestoreapi.com',
-  rating: {
-    rate: 3.9,
-    count: 120,
-  },
-};
+const mockProduct: Product = validProduct;
 
 describe('ProductCard', () => {
   it('renders product details and starts with 0 items in cart', () => {

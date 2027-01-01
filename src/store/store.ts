@@ -87,4 +87,4 @@ export const selectCartTotalPrice = (state: CartState) => {
   }, 0);
 };
 export const selectCartItemQuantity = (id: number) => (state: CartState) =>
-  state.items.find((item) => item.id === id)?.quantity;
+  state.items.find((item) => item.id === id)?.quantity ?? 0;
