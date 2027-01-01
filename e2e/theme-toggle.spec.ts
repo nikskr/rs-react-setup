@@ -12,7 +12,7 @@ test.describe('Theme toggle', () => {
     await shop.goto();
   });
 
-  test('flips theme on click and returns to system preference on reload', async ({ page }) => {
+  test('persists toggled theme across reloads', async ({ page }) => {
     const root = page.locator('html');
 
     await expect(root).toHaveAttribute('data-theme', 'light');
@@ -21,6 +21,6 @@ test.describe('Theme toggle', () => {
     await expect(root).toHaveAttribute('data-theme', 'dark');
 
     await page.reload();
-    await expect(root).toHaveAttribute('data-theme', 'light');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
   });
 });

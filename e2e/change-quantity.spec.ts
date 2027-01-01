@@ -10,7 +10,7 @@ test.describe('Change quantity', () => {
     await shop.goto();
   });
 
-  test('increments and decrements quantity on /cart, leaving row with disabled decrement at 0', async () => {
+  test('increments and decrements quantity on /cart', async () => {
     await shop.addToCart('Fjallraven Backpack');
     await shop.goToCart();
 
@@ -26,8 +26,6 @@ test.describe('Change quantity', () => {
 
     await shop.decreaseQuantity('Fjallraven Backpack');
     await expect(shop.cartSummary).not.toContainText('Items in cart:');
-    await expect(row).toBeVisible();
-    await expect(row).toContainText('x 0');
-    await expect(shop.decrementButton('Fjallraven Backpack')).toBeDisabled();
+    await expect(row).not.toBeVisible();
   });
 });
